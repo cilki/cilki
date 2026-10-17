@@ -215,7 +215,7 @@ pub const CODEMINE: Emblem = Emblem {
     margin_px: 7,
     rect_side_px: 7,
     rect_gap_px: 1,
-    color: "#a0a0a0",
+    color: "#c87137",
     icon: include_str!("../icons/codemine.svg"),
     icon_width: Some(50),
     year: 2026,
@@ -241,9 +241,9 @@ impl Emblem {
     /// baseline.
     ///
     /// A terminal cell is about twice as tall as it is wide, so a two-column
-    /// `fill` is what draws the word in square pixels; a one-column fill
-    /// renders it at half width, which is the only way a long word fits a
-    /// narrow terminal.
+    /// `fill` (such as `"■ "`, a block and its gap) is what keeps the grid
+    /// square; a one-column fill renders it at half width, which is the only
+    /// way a long word fits a narrow terminal.
     pub fn word_lines(&self, fill: &str) -> Vec<String> {
         let blank = |row: &&str| row.chars().all(|c| c == ' ');
         let Some(first) = self.word.iter().position(|row| !blank(row)) else {

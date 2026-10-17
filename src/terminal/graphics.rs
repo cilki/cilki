@@ -10,8 +10,14 @@
 //! shell then tries to run. Nothing here writes to the terminal or reads from
 //! it until the whole image is built, and nothing reads from stdin at all.
 //!
+//! Three protocols are drawn: kitty's, iTerm2's, and sixel. Sixel is only
+//! assumed of terminals that always have it and say who they are in the
+//! environment (foot, mlterm, contour); xterm, which has it only when built
+//! and started a particular way, and Konsole, whose implementation is buggy,
+//! are left to the text fallback.
+//!
 //! The trade is that a terminal which supports a protocol without saying so in
-//! the environment gets block characters instead, and that `TERM=xterm-kitty`
+//! the environment gets `■` blocks instead, and that `TERM=xterm-kitty`
 //! exported across an `ssh` into a host whose terminal is not kitty will draw
 //! escape bytes as garbage. The first is invisible; the second is loud, but it
 //! requires the user to have lied about their terminal.
@@ -103,7 +109,7 @@ pub fn image_banner(emblem: &Emblem, max_cols: u16, max_rows: u16) -> Option<Str
     let mut buffer = Buffer::empty(area);
     Image::new(&protocol).render(area, &mut buffer);
 
-    emit(&buffer, size)
+    emit(&buffer, size, picker.protocol_type() == ProtocolType::Sixel)
 }
 
 /// The protocol this terminal has said it speaks, if any.
@@ -130,10 +136,17 @@ fn picker() -> Option<Picker> {
     if let Some(kitty) = kitty {
         picker.set_protocol_type(kitty);
     }
+    // Sixel last, as the protocol with the least fidelity: only where neither
+    // of the others was found, which `from_fontsize` reports as halfblocks.
+    if picker.protocol_type() == ProtocolType::Halfblocks {
+        if let Some(sixel) = sixel_from_env() {
+            picker.set_protocol_type(sixel);
+        }
+    }
 
     matches!(
         picker.protocol_type(),
-        ProtocolType::Kitty | ProtocolType::Iterm2
+        ProtocolType::Kitty | ProtocolType::Iterm2 | ProtocolType::Sixel
     )
     .then_some(picker)
 }
@@ -163,10 +176,32 @@ fn kitty_from_env() -> Option<ProtocolType> {
     let term = std::env::var("TERM").unwrap_or_default();
     (term == "xterm-kitty"
         || term == "xterm-ghostty"
+        || term == "ghostty"
         || nonempty("KITTY_WINDOW_ID")
         || nonempty("GHOSTTY_RESOURCES_DIR")
         || std::env::var("TERM_PROGRAM").is_ok_and(|program| program == "ghostty"))
     .then_some(ProtocolType::Kitty)
+}
+
+/// Whether this is a terminal that always draws sixel.
+fn sixel_from_env() -> Option<ProtocolType> {
+    sixel_from(|name| std::env::var(name).ok())
+}
+
+/// [`sixel_from_env`] over any source of environment variables.
+fn sixel_from(var: impl Fn(&str) -> Option<String>) -> Option<ProtocolType> {
+    let term = var("TERM").unwrap_or_default();
+    let family = |name: &str| term == name || term.starts_with(&format!("{name}-"));
+
+    // foot's terminfo entries are foot, foot-direct, and foot-extra; mlterm's
+    // are mlterm and mlterm-256color, and it exports its version as MLTERM
+    // whatever TERM is. contour exports TERMINAL_NAME for the same reason.
+    (family("foot")
+        || family("mlterm")
+        || var("MLTERM").is_some_and(|value| !value.is_empty())
+        || term == "contour"
+        || var("TERMINAL_NAME").is_some_and(|name| name == "contour"))
+    .then_some(ProtocolType::Sixel)
 }
 
 /// The terminal's cell size in pixels, from the window-size ioctl.
@@ -190,12 +225,17 @@ fn measured_font_size() -> Option<FontSize> {
 /// Every protocol draws by writing into a ratatui `Buffer` and nothing else:
 /// kitty fills each cell with a placeholder character whose foreground carries
 /// the image id, and the first cell with the one-time transmit sequence, while
-/// iTerm2 puts one self-contained escape in the first cell and marks the rest
-/// skipped. So a row's unskipped symbols in order, then a newline, is what a
-/// ratatui terminal would have written — without needing to know which row of
-/// the screen it is on, which is the only thing a cursor-position query would
-/// have bought.
-fn emit(buffer: &Buffer, size: Size) -> Option<String> {
+/// iTerm2 and sixel put one self-contained escape in the first cell and mark
+/// the rest skipped. So a row's unskipped symbols in order, then a newline, is
+/// what a ratatui terminal would have written — without needing to know which
+/// row of the screen it is on, which is the only thing a cursor-position query
+/// would have bought.
+///
+/// `save_cursor` brackets every symbol in a save and restore of the cursor
+/// (DECSC and DECRC, both relative to nothing), for sixel: terminals disagree
+/// about where a sixel image leaves the cursor — on its last row, below it,
+/// at its right edge — and the rows that follow assume it was not moved.
+fn emit(buffer: &Buffer, size: Size, save_cursor: bool) -> Option<String> {
     let mut out = String::new();
 
     // Reserve the rows, then come back up. A newline per row is what ratatui's
@@ -231,7 +271,11 @@ fn emit(buffer: &Buffer, size: Size) -> Option<String> {
                 }
                 foreground = Some(cell.fg);
             }
-            out.push_str(cell.symbol());
+            if save_cursor {
+                write!(out, "\x1b7{}\x1b8", cell.symbol()).ok()?;
+            } else {
+                out.push_str(cell.symbol());
+            }
         }
         if matches!(foreground, Some(Color::Rgb(..))) {
             out.push_str("\x1b[39m");
@@ -240,4 +284,62 @@ fn emit(buffer: &Buffer, size: Size) -> Option<String> {
     }
 
     Some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sixel_with(vars: &[(&str, &str)]) -> Option<ProtocolType> {
+        sixel_from(|name| {
+            vars.iter()
+                .find(|(key, _)| *key == name)
+                .map(|(_, value)| value.to_string())
+        })
+    }
+
+    #[test]
+    fn sixel_terminals_are_recognized() {
+        for vars in [
+            &[("TERM", "foot")][..],
+            &[("TERM", "foot-extra")],
+            &[("TERM", "mlterm")],
+            &[("TERM", "mlterm-256color")],
+            &[("TERM", "xterm-256color"), ("MLTERM", "3.9.3")],
+            &[("TERM", "contour")],
+            &[("TERM", "xterm-256color"), ("TERMINAL_NAME", "contour")],
+        ] {
+            assert_eq!(sixel_with(vars), Some(ProtocolType::Sixel), "{vars:?}");
+        }
+    }
+
+    #[test]
+    fn other_terminals_are_not_assumed_sixel() {
+        for vars in [
+            &[][..],
+            &[("TERM", "xterm-256color")],
+            &[("TERM", "footloose")],
+            &[("TERM", "xterm-256color"), ("MLTERM", "")],
+            &[("TERM", "xterm-256color"), ("KONSOLE_VERSION", "240202")],
+        ] {
+            assert_eq!(sixel_with(vars), None, "{vars:?}");
+        }
+    }
+
+    #[test]
+    fn emit_saves_cursor_around_sixel_payload() {
+        let area = Rect::new(0, 0, 3, 2);
+        let mut buffer = Buffer::empty(area);
+        for y in 0..2 {
+            for x in 0..3 {
+                buffer[(x, y)].set_diff_option(CellDiffOption::Skip);
+            }
+        }
+        buffer[(0, 0)]
+            .set_symbol("\x1bPqSIXEL\x1b\\")
+            .set_diff_option(CellDiffOption::None);
+
+        let out = emit(&buffer, Size::new(3, 2), true).unwrap();
+        assert_eq!(out, "\n\n\x1b[2A\r\x1b7\x1bPqSIXEL\x1b\\\x1b8\r\n\r\r\n");
+    }
 }
