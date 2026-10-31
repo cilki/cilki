@@ -1,64 +1,69 @@
 <p align="center">
-	<img src="https://ghstats.dev/api/card?username=cilki" />
 	<img src="https://ghstats.dev/api/langs?username=cilki&hide_title=true" />
 </p>
 
+Suppose we were in the business of making quilts. For many years I practiced
+sewing them by hand. I learned about different kinds of thread, poked myself
+many times, and produced some ugly ones at first which got better over time. I
+produced quite a few quilts by hand - somewhere around 250K lines by my
+estimates.
+
+Now we suddenly have machines that make the quilts. Not just something that
+makes hand-sewing a little faster, but it makes the whole thing from start to
+finish. They turn out basically just as good, and sometimes even better, than
+what I could do myself. And they do it faster than team of 20 hand seamsters.
+
+The previous generation machines would make the quilts fast, but the results
+simply weren't as good as a proper hand-made quilt. Now, the customer can't even
+tell the difference. If it turns out they didn't like the color, the machines
+can turnaround a fundamental change like that with unbelivable speed.
+
+---
+
 ## Why I program
 
-Once AI coding agents started writing better code than I could produce myself, I
-found myself in a sort of existential crisis.
+When AI coding agents started writing better code than I could myself, I found
+myself in a sort of existential crisis.
 
-Not because I was worried that AI would take my job - that will surely happen
-regardless in due time. More like I've spent the past 15+ years of my life
-writing loops, functions, and classes into an editor almost every day.
+Not because I was worried that AI would take my job - that's inevitable in due
+time. More like I've spent the past 15+ years of my life typing loops,
+functions, and classes into an editor almost daily.
 
 And now, suddenly, I don't do those things anymore, yet I yield an order of
 magnitude more code than before.
 
-### Use it or lose it
+### For something to live, something must die
 
-Won't my programming skills atrophy if I'm not actually using them anymore? When
-the models are unavailable, do I go back to _trad programming_ or do I
-sheepishly wait for them to come back (or for my limit to reset)?
+It's like how I used to do math regularly in school. Then one day, I graduated
+and haven't done a math problem since. I still know about cosines and
+derivatives, but I couldn't write even a tenth of the proofs I used to anymore.
 
-It reminds me of how I used to do math regularly in school. Then one day, I
-graduated and I haven't done a math problem since. I still know about cosines
-and derivatives, but I couldn't write even half of the proofs and equations I
-used to anymore.
-
-After college, I was able to devote my full attention to programming which I
-felt was a win. I lost my edge in math, but I got really good at writing code by
-hand.
-
-Here are two aphorisms to remember:
-
-- Use it or lose it
-- For something to live, something must die
-
-I may not be as quick to recall stdlib functions or type out `for` loops
-anymore, but what I've gained is superhuman speed.
+Skills atrophy when you stop using them. I'm not as quick to recall stdlib
+functions or write Rust macros, which feels kind of sad. But what I've gained is
+speed unimaginable in a previous life. It's simply no longer efficient for me to
+write most code by hand.
 
 ### It's design
 
 Is programming only about the end result or does the journey matter too? What if
 the thing I actually liked about programming in the first place was putting on
-the headphones, designing some wicked class hierarchies, and debugging my
+the headphones, designing some gnarly class hierarchies, and debugging my
 idiotic mistakes for 11 hours?
 
-At least I have an answer to that: if my reason for programming was purely
-mechanical "problem solving", then I'd probably just do Leetcode problems all
-day. Therefore, the products of programming must be important too.
+If my reason for programming was purely mechanical "problem solving", then I'd
+probably just do Leetcode problems all day. Therefore, the products of
+programming must be important too.
 
-So the answer to why I program is: _design_.
+So the reason I program is: _design_.
 
-I simply like creating cools things. Hardware people are limited by what's
-possible by the laws of Physics. I love software because my imagination is the
-limit - I make the laws of Physics.
+I simply like creating things. Hardware people are limited by what's possible by
+the laws of Physics. I love software because my imagination is the limit - I get
+to make the laws of Physics.
 
 Prior to AI, I always had more imagination than implementation capability. Now
-the bottleneck is my decision making. I still care about the _shape_ of the
-code, but I'm certainly not reading every line. There are details in there that
-I simply don't have to worry about anymore, just like an abstraction.
+the bottleneck is higher-level decision making. I still care about the _shape_
+of the code, but I don't worry about the details anymore, just like an
+abstraction.
 
-That frees me up to think more about the overall design of the system - which is
-where my attention is better spent.
+That frees me up to think more about the overall architecture of the system -
+which is where my attention is better spent anyway.
