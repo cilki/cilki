@@ -9,45 +9,69 @@
     <!-- Authored upright; the group transform tilts it into a digging pose. -->
     <g id="shovel" transform="translate(2.596,4.414) scale(0.8598) rotate(45,25,25)">
 
-      <!-- Pickaxe head, shaft and collar -->
+      <!-- Hides the handle where it passes beneath the keyboard -->
+      <mask id="under-keyboard" maskUnits="userSpaceOnUse" x="-10" y="-30" width="70" height="100">
+        <rect style="fill:#ffffff" x="-10" y="-30" width="70" height="100" />
+        <rect
+           style="fill:#000000;stroke:#000000;stroke-width:2.8;stroke-linejoin:round"
+           x="2.0" y="12.0" width="46.0" height="23.0" rx="1.5" />
+      </mask>
+
+      <!-- Pickaxe head and shaft -->
       <path
          id="pick-head"
          style="fill:none;stroke:#000000;stroke-width:4.2;stroke-linecap:round"
          d="M 9,4 Q 25,-16 41,4" />
-      <path
-         id="shaft"
-         style="fill:none;stroke:#000000;stroke-width:4.8;stroke-linecap:round"
-         d="M 25,-4 V 21" />
-      <path
-         id="collar"
-         style="fill:#000000"
-         d="M 22,24.5 L 28,24.5 L 26.5,19 L 23.5,19 Z" />
+      <g id="handle" mask="url(#under-keyboard)">
+        <path
+           id="shaft"
+           style="fill:none;stroke:#000000;stroke-width:4.8;stroke-linecap:round"
+           d="M 25,-4 V 60" />
+      </g>
+
+      <!-- Keyboard slid up the shaft (local -y = screen up-right) to sit centered in the icon -->
+      <g id="keyboard" transform="translate(0,-12)">
 
       <!-- Blade, doubling as a keyboard -->
       <rect
          id="blade"
          style="fill:none;stroke:#000000;stroke-width:2.8;stroke-linejoin:round"
-         x="11.0" y="24.0" width="28.0" height="23.0" rx="1.5" />
+         x="2.0" y="24.0" width="46.0" height="23.0" rx="1.5" />
 
-      <!-- Keys: 3 rows of 5, then a spacebar row -->
-        <rect id="key-r1c1" style="fill:#000000" x="14.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c2" style="fill:#000000" x="18.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c3" style="fill:#000000" x="23.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c4" style="fill:#000000" x="27.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c5" style="fill:#000000" x="32.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c1" style="fill:#000000" x="14.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c2" style="fill:#000000" x="18.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c3" style="fill:#000000" x="23.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c4" style="fill:#000000" x="27.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c5" style="fill:#000000" x="32.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c1" style="fill:#000000" x="14.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c2" style="fill:#000000" x="18.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c3" style="fill:#000000" x="23.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c4" style="fill:#000000" x="27.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c5" style="fill:#000000" x="32.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r4c1" style="fill:#000000" x="14.4" y="40.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="spacebar" style="fill:#000000" x="18.9" y="40.6" width="12.3" height="3.3" rx="0.6" />
-        <rect id="key-r4c5" style="fill:#000000" x="32.4" y="40.6" width="3.3" height="3.3" rx="0.6" />
+      <!-- Keys: 3 rows of 9, then a spacebar row -->
+        <rect id="key-r1c1" style="fill:#000000" x="5.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r1c2" style="fill:#000000" x="9.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r1c3" style="fill:#000000" x="14.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r1c4" style="fill:#000000" x="18.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r1c5" style="fill:#000000" x="23.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r1c6" style="fill:#000000" x="27.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r1c7" style="fill:#000000" x="32.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r1c8" style="fill:#000000" x="36.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r1c9" style="fill:#000000" x="41.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r2c1" style="fill:#000000" x="5.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r2c2" style="fill:#000000" x="9.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r2c3" style="fill:#000000" x="14.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r2c4" style="fill:#000000" x="18.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r2c5" style="fill:#000000" x="23.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r2c6" style="fill:#000000" x="27.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r2c7" style="fill:#000000" x="32.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r2c8" style="fill:#000000" x="36.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r2c9" style="fill:#000000" x="41.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r3c1" style="fill:#000000" x="5.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r3c2" style="fill:#000000" x="9.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r3c3" style="fill:#000000" x="14.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r3c4" style="fill:#000000" x="18.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r3c5" style="fill:#000000" x="23.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r3c6" style="fill:#000000" x="27.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r3c7" style="fill:#000000" x="32.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r3c8" style="fill:#000000" x="36.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r3c9" style="fill:#000000" x="41.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r4c1" style="fill:#000000" x="5.4" y="40.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r4c2" style="fill:#000000" x="9.9" y="40.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="spacebar" style="fill:#000000" x="14.4" y="40.6" width="21.3" height="3.3" rx="0.6" />
+        <rect id="key-r4c8" style="fill:#000000" x="36.9" y="40.6" width="3.3" height="3.3" rx="0.6" />
+        <rect id="key-r4c9" style="fill:#000000" x="41.4" y="40.6" width="3.3" height="3.3" rx="0.6" />
+      </g>
     </g>
   </g>
 </svg>

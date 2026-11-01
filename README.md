@@ -8,17 +8,17 @@ many times, and produced some ugly ones at first which got better over time. I
 produced quite a few quilts by hand - somewhere around 250K lines by my
 estimates.
 
-Now we suddenly have machines that make the quilts. Not just something that
-makes hand-sewing a little faster, but it makes the whole thing from start to
-finish. They turn out basically just as good, and sometimes even better, than
-what I could do myself. And they do it faster than team of 20 hand seamsters.
+Now we suddenly have machines that make the quilts. Not just one that makes
+hand-sewing a little faster, but it makes the whole thing from start to finish.
+The results are basically just as good, and sometimes even better, than what I
+could do myself. And they do it faster and cheaper than team of 20 hand
+seamsters.
 
-The previous generation machines would make the quilts fast, but the results
-simply weren't as good as a proper hand-made quilt. Now, the customer can't even
-tell the difference. If it turns out they didn't like the color, the machines
-can turnaround a fundamental change like that with unbelivable speed.
-
----
+The previous generation machines could make the quilts really fast, but the
+results simply weren't as good as a proper hand-made quilt. Now, the customer
+can't even tell the difference. And, if it turns out they didn't like the color,
+the machines can turnaround fundamental changes like that with unbelivable
+speed.
 
 ## Why I program
 
