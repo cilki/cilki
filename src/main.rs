@@ -70,28 +70,7 @@ fn build_graphics() -> Result<(), Box<dyn Error>> {
     println!("╰─────────────────────────────────────╯\n");
 
     for bg_style in [true, false] {
-        for emblem in [
-            #[cfg(feature = "project-goldboot")]
-            &cilki::emblem::GOLDBOOT,
-            #[cfg(feature = "project-attest")]
-            &cilki::emblem::ATTEST,
-            #[cfg(feature = "project-solder")]
-            &cilki::emblem::SOLDER,
-            #[cfg(feature = "project-sandpolis")]
-            &cilki::emblem::SANDPOLIS,
-            #[cfg(feature = "project-turbine")]
-            &cilki::emblem::TURBINE,
-            #[cfg(feature = "project-outpost")]
-            &cilki::emblem::OUTPOST,
-            #[cfg(feature = "project-workset")]
-            &cilki::emblem::WORKSET,
-            #[cfg(feature = "project-cibox")]
-            &cilki::emblem::CIBOX,
-            #[cfg(feature = "project-fossdb")]
-            &cilki::emblem::FOSSDB,
-            #[cfg(feature = "project-codemine")]
-            &cilki::emblem::CODEMINE,
-        ] {
+        for emblem in cilki::emblem::ALL {
             let svg = emblem.to_svg_string(bg_style.then_some("fill:#333333"));
             let bg_suffix = if bg_style { "-bg" } else { "" };
             let path = format!("emblems/{}{}.svg", emblem.name, bg_suffix);

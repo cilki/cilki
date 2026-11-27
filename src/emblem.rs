@@ -221,6 +221,30 @@ pub const CODEMINE: Emblem = Emblem {
     year: 2026,
 };
 
+/// Every emblem whose project feature is enabled.
+pub const ALL: &[&Emblem] = &[
+    #[cfg(feature = "project-sandpolis")]
+    &SANDPOLIS,
+    #[cfg(feature = "project-goldboot")]
+    &GOLDBOOT,
+    #[cfg(feature = "project-workset")]
+    &WORKSET,
+    #[cfg(feature = "project-turbine")]
+    &TURBINE,
+    #[cfg(feature = "project-outpost")]
+    &OUTPOST,
+    #[cfg(feature = "project-cibox")]
+    &CIBOX,
+    #[cfg(feature = "project-fossdb")]
+    &FOSSDB,
+    #[cfg(feature = "project-solder")]
+    &SOLDER,
+    #[cfg(feature = "project-attest")]
+    &ATTEST,
+    #[cfg(feature = "project-codemine")]
+    &CODEMINE,
+];
+
 /// How much each empty column of the word grid is narrowed, in pixels. The
 /// grid separates letters with one empty column, which at full width would
 /// read as a gap far wider than the letters' own strokes.
@@ -512,29 +536,7 @@ mod tests {
         // word out after `icon_width` user units, so the icon only fits when
         // the root's size is its viewBox in plain user units: `37mm` wide,
         // say, is about 143px, and blows the icon up to cover the word.
-        let emblems: &[&Emblem] = &[
-            #[cfg(feature = "project-sandpolis")]
-            &SANDPOLIS,
-            #[cfg(feature = "project-goldboot")]
-            &GOLDBOOT,
-            #[cfg(feature = "project-workset")]
-            &WORKSET,
-            #[cfg(feature = "project-turbine")]
-            &TURBINE,
-            #[cfg(feature = "project-outpost")]
-            &OUTPOST,
-            #[cfg(feature = "project-cibox")]
-            &CIBOX,
-            #[cfg(feature = "project-fossdb")]
-            &FOSSDB,
-            #[cfg(feature = "project-solder")]
-            &SOLDER,
-            #[cfg(feature = "project-attest")]
-            &ATTEST,
-            #[cfg(feature = "project-codemine")]
-            &CODEMINE,
-        ];
-        for emblem in emblems {
+        for emblem in ALL {
             let svg = emblem.icon_svg().unwrap();
             let number = |name| {
                 let value =
