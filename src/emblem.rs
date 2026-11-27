@@ -1,15 +1,28 @@
 /// Each project has a unique emblem which is an icon plus block text.
+///
+/// Every emblem shares one layout (see [`MARGIN_PX`], [`RECT_SIDE_PX`],
+/// [`RECT_GAP_PX`] and [`ICON_WIDTH_PX`]); only the word, color and icon
+/// differ.
 pub struct Emblem {
     pub name: &'static str,
     pub word: [&'static str; 7],
-    pub margin_px: usize,
-    pub rect_side_px: usize,
-    pub rect_gap_px: usize,
     pub color: &'static str,
+    /// The icon's SVG document, or empty for an emblem with no icon.
     pub icon: &'static str,
-    pub icon_width: Option<usize>,
     pub year: usize,
 }
+
+/// The space around the emblem's contents, in pixels.
+pub const MARGIN_PX: usize = 7;
+
+/// The side of one block of the word, in pixels.
+pub const RECT_SIDE_PX: usize = 7;
+
+/// The space between neighbouring blocks of one letter, in pixels.
+pub const RECT_GAP_PX: usize = 1;
+
+/// The width the icon is laid out in, in the icon's own user units.
+pub const ICON_WIDTH_PX: usize = 50;
 
 pub const SANDPOLIS: Emblem = Emblem {
     name: "sandpolis",
@@ -22,12 +35,8 @@ pub const SANDPOLIS: Emblem = Emblem {
         "                ◼              ",
         "                ◼              ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#c89437",
     icon: include_str!("../icons/sandpolis.svg"),
-    icon_width: Some(50),
     year: 2018,
 };
 
@@ -42,12 +51,8 @@ pub const GOLDBOOT: Emblem = Emblem {
         "  ◼                         ",
         "◼◼◼                         ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#c8ab37",
     icon: include_str!("../icons/goldboot.svg"),
-    icon_width: Some(50),
     year: 2022,
 };
 
@@ -62,12 +67,8 @@ pub const WORKSET: Emblem = Emblem {
         "                           ",
         "                           ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#3776c8",
     icon: include_str!("../icons/workset.svg"),
-    icon_width: Some(50),
     year: 2022,
 };
 
@@ -82,12 +83,8 @@ pub const TURBINE: Emblem = Emblem {
         "                       ",
         "                       ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#378B2E",
     icon: include_str!("../icons/turbine.svg"),
-    icon_width: Some(50),
     year: 2023,
 };
 
@@ -102,12 +99,8 @@ pub const OUTPOST: Emblem = Emblem {
         "           ◼             ",
         "           ◼             ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#c85037",
     icon: include_str!("../icons/outpost.svg"),
-    icon_width: Some(50),
     year: 2024,
 };
 
@@ -122,12 +115,8 @@ pub const CIBOX: Emblem = Emblem {
         "                 ",
         "                 ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#37c88b",
     icon: include_str!("../icons/cibox.svg"),
-    icon_width: Some(50),
     year: 2025,
 };
 
@@ -142,12 +131,8 @@ pub const FOSSDB: Emblem = Emblem {
         "                      ",
         "                      ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#37c88b",
     icon: include_str!("../icons/fossdb.svg"),
-    icon_width: Some(50),
     year: 2025,
 };
 
@@ -162,12 +147,8 @@ pub const SOLDER: Emblem = Emblem {
         "                    ",
         "                    ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#37c88b",
     icon: include_str!("../icons/solder.svg"),
-    icon_width: Some(50),
     year: 2026,
 };
 
@@ -182,12 +163,8 @@ pub const ATTEST: Emblem = Emblem {
         " ◼◼ ◼◼ ◼◼  ◼◼ ◼◼  ◼◼",
         "                    ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#248467",
     icon: include_str!("../icons/attest.svg"),
-    icon_width: Some(50),
     year: 2026,
 };
 
@@ -202,12 +179,8 @@ pub const CODEMINE: Emblem = Emblem {
         "                               ",
         "                               ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#c87137",
     icon: include_str!("../icons/codemine.svg"),
-    icon_width: Some(50),
     year: 2026,
 };
 
@@ -282,8 +255,8 @@ impl Emblem {
         let columns = grid.iter().map(Vec::len).max().unwrap_or(0);
         let empty = |c: usize| (0..grid.len()).all(|r| !filled(r, c));
 
-        let side = self.rect_side_px;
-        let step = side + self.rect_gap_px;
+        let side = RECT_SIDE_PX;
+        let step = side + RECT_GAP_PX;
 
         let mut offsets = Vec::with_capacity(columns);
         let mut x = 0;
@@ -337,7 +310,7 @@ impl Emblem {
     pub fn word_width(&self) -> usize {
         self.column_offsets()
             .last()
-            .map_or(0, |x| x + self.rect_side_px)
+            .map_or(0, |x| x + RECT_SIDE_PX)
     }
 
     /// The project color as RGB components, parsed from its `#rrggbb` string.
@@ -393,7 +366,9 @@ impl Emblem {
     ///
     /// `None` for an emblem that carries no icon.
     pub fn icon_svg(&self) -> Option<String> {
-        self.icon_width?;
+        if self.icon.is_empty() {
+            return None;
+        }
         Some(self.icon[self.icon.find("<svg").unwrap_or(0)..].replace("#000000", self.color))
     }
 
@@ -405,10 +380,10 @@ impl Emblem {
     /// writes to `emblems/`. It is built as text so that it needs no
     /// dependencies.
     pub fn to_svg_string(&self, bg_style: Option<&str>) -> String {
-        let side = self.rect_side_px;
-        let step = side + self.rect_gap_px;
-        let margin = self.margin_px;
-        let icon_width = self.icon_width.unwrap_or(0);
+        let side = RECT_SIDE_PX;
+        let step = side + RECT_GAP_PX;
+        let margin = MARGIN_PX;
+        let icon_width = if self.icon.is_empty() { 0 } else { ICON_WIDTH_PX };
         let offsets = self.column_offsets();
 
         // The block letters, column by column
@@ -460,12 +435,8 @@ mod tests {
         Emblem {
             name: "test",
             word: [blank, blank, rows[0], rows[1], rows[2], blank, blank],
-            margin_px: 7,
-            rect_side_px: 7,
-            rect_gap_px: 1,
             color: "#000000",
             icon: "",
-            icon_width: None,
             year: 2026,
         }
     }
@@ -474,7 +445,7 @@ mod tests {
     /// edge of column `b`.
     fn gap(emblem: &Emblem, a: usize, b: usize) -> usize {
         let offsets = emblem.column_offsets();
-        offsets[b] - (offsets[a] + emblem.rect_side_px)
+        offsets[b] - (offsets[a] + RECT_SIDE_PX)
     }
 
     #[test]

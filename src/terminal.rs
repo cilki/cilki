@@ -129,12 +129,8 @@ mod tests {
             "       ",
             "       ",
         ],
-        margin_px: 7,
-        rect_side_px: 7,
-        rect_gap_px: 1,
         color: "#c89437",
         icon: "",
-        icon_width: None,
         year: 2026,
     };
 
