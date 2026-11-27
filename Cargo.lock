@@ -439,6 +439,7 @@ dependencies = [
  "crossterm",
  "image",
  "pgp",
+ "rand 0.8.8",
  "ratatui",
  "ratatui-image",
  "resvg",
