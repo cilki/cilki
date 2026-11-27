@@ -9,11 +9,13 @@
     <!-- Authored upright; the group transform tilts it into a digging pose. -->
     <g id="shovel" transform="translate(2.596,4.414) scale(0.8598) rotate(45,25,25)">
 
-      <!-- Hides the handle where it passes beneath the keyboard -->
+      <!-- Hides the handle where it passes beneath the keyboard. Black is
+           spelled `black` here, not `#000000`, which is what gets recolored
+           to the project color and would leave the mask half-transparent. -->
       <mask id="under-keyboard" maskUnits="userSpaceOnUse" x="-10" y="-30" width="70" height="100">
         <rect style="fill:#ffffff" x="-10" y="-30" width="70" height="100" />
         <rect
-           style="fill:#000000;stroke:#000000;stroke-width:2.8;stroke-linejoin:round"
+           style="fill:black;stroke:black;stroke-width:2.8;stroke-linejoin:round"
            x="2.0" y="12.0" width="46.0" height="23.0" rx="1.5" />
       </mask>
 

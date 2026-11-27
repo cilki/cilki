@@ -1,14 +1,6 @@
 use clap::{Parser, Subcommand};
 use std::error::Error;
 
-pub mod words;
-
-#[cfg(feature = "build-graphics")]
-mod svg;
-
-#[cfg(feature = "build-graphics")]
-mod emblem_svg;
-
 #[derive(Parser)]
 #[command(author, version, about, long_about = None)]
 #[command(propagate_version = true)]
@@ -58,9 +50,20 @@ fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+/// Write `contents` to `path` unless it already holds exactly that, returning
+/// whether it was written.
+#[cfg(feature = "build-graphics")]
+fn write_if_changed(path: &str, contents: &[u8]) -> std::io::Result<bool> {
+    if std::fs::read(path).is_ok_and(|existing| existing == contents) {
+        return Ok(false);
+    }
+    std::fs::write(path, contents)?;
+    Ok(true)
+}
+
 #[cfg(feature = "build-graphics")]
 fn build_graphics() -> Result<(), Box<dyn Error>> {
-    use emblem_svg::EmblemRenderer;
+    use resvg::tiny_skia::{Pixmap, Transform};
 
     println!("\n╭─────────────────────────────────────╮");
     println!("│  Building Graphics Assets           │");
@@ -89,22 +92,25 @@ fn build_graphics() -> Result<(), Box<dyn Error>> {
             #[cfg(feature = "project-codemine")]
             &cilki::emblem::CODEMINE,
         ] {
-            let renderer =
-                EmblemRenderer::new(emblem, if bg_style { Some("fill:#333333") } else { None });
-
-            let emblem_svg = renderer.to_svg()?;
+            let svg = emblem.to_svg_string(bg_style.then_some("fill:#333333"));
             let bg_suffix = if bg_style { "-bg" } else { "" };
             let path = format!("emblems/{}{}.svg", emblem.name, bg_suffix);
 
-            // Write svg only if changed
-            if emblem_svg.write_to(&path)? {
+            if write_if_changed(&path, svg.as_bytes())? {
                 println!("  ✓ Generated {}", path);
             }
 
             // Write emblem rasters in varying sizes
+            let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default())?;
             for (width, height) in [(256, 64), (512, 128), (1024, 256), (2048, 512)] {
+                let mut pixmap = Pixmap::new(width, height).expect("invalid size");
+                // Fit the emblem into the raster, keeping its aspect
+                let size = tree.size();
+                let scale = (width as f32 / size.width()).min(height as f32 / size.height());
+                resvg::render(&tree, Transform::from_scale(scale, scale), &mut pixmap.as_mut());
+
                 let path = format!("emblems/{}{}-{width}.png", emblem.name, bg_suffix);
-                if emblem_svg.rasterize(&path, width, height)? {
+                if write_if_changed(&path, &pixmap.encode_png()?)? {
                     println!("  ✓ Generated {} ({}x{})", path, width, height);
                 }
             }

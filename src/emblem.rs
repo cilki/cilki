@@ -376,11 +376,9 @@ impl Emblem {
     /// black it ships as, beside the word in block letters, over an optional
     /// background plate (an SVG `style` attribute, e.g. `fill:#333333`).
     ///
-    /// This mirrors the geometry of the `EmblemRenderer` in this crate's
-    /// binary, which generates the `emblems/` assets, but builds the document
-    /// as text so that it needs no dependencies and can run at any time rather
-    /// than only at asset-build time. The two draw the same picture; they do
-    /// not produce the same bytes.
+    /// This is both what the terminal draws and what `cilki build-graphics`
+    /// writes to `emblems/`. It is built as text so that it needs no
+    /// dependencies.
     pub fn to_svg_string(&self, bg_style: Option<&str>) -> String {
         let side = self.rect_side_px;
         let step = side + self.rect_gap_px;
@@ -510,11 +508,10 @@ mod tests {
 
     #[test]
     fn icons_are_sized_in_their_own_user_units() {
-        // The asset generator draws an icon's contents in the icon's user
-        // units, discarding its root element, while `to_svg_string` nests the
-        // root element whole. The two only draw the same picture when the
-        // root's size is its viewBox in plain user units: `37mm` wide, say,
-        // is about 143px, and blows the icon up to cover the word.
+        // `to_svg_string` nests the icon's root element whole and lays the
+        // word out after `icon_width` user units, so the icon only fits when
+        // the root's size is its viewBox in plain user units: `37mm` wide,
+        // say, is about 143px, and blows the icon up to cover the word.
         let emblems: &[&Emblem] = &[
             #[cfg(feature = "project-sandpolis")]
             &SANDPOLIS,
