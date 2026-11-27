@@ -495,6 +495,75 @@ mod tests {
         assert_eq!(e.column_offsets(), [0, 8, 16, 24, 32]);
     }
 
+    /// The value of attribute `name` on the icon's root `<svg>` element.
+    fn root_attr<'a>(svg: &'a str, name: &str) -> Option<&'a str> {
+        let root = &svg[..svg.find('>')?];
+        let start = root
+            .match_indices(&format!("{name}=\""))
+            // Not the tail of a longer attribute name, such as `stroke-width`
+            .find(|(i, _)| root[..*i].ends_with(char::is_whitespace))?
+            .0
+            + name.len()
+            + 2;
+        Some(&root[start..start + root[start..].find('"')?])
+    }
+
+    #[test]
+    fn icons_are_sized_in_their_own_user_units() {
+        // The asset generator draws an icon's contents in the icon's user
+        // units, discarding its root element, while `to_svg_string` nests the
+        // root element whole. The two only draw the same picture when the
+        // root's size is its viewBox in plain user units: `37mm` wide, say,
+        // is about 143px, and blows the icon up to cover the word.
+        let emblems: &[&Emblem] = &[
+            #[cfg(feature = "project-sandpolis")]
+            &SANDPOLIS,
+            #[cfg(feature = "project-goldboot")]
+            &GOLDBOOT,
+            #[cfg(feature = "project-workset")]
+            &WORKSET,
+            #[cfg(feature = "project-turbine")]
+            &TURBINE,
+            #[cfg(feature = "project-outpost")]
+            &OUTPOST,
+            #[cfg(feature = "project-cibox")]
+            &CIBOX,
+            #[cfg(feature = "project-fossdb")]
+            &FOSSDB,
+            #[cfg(feature = "project-solder")]
+            &SOLDER,
+            #[cfg(feature = "project-attest")]
+            &ATTEST,
+            #[cfg(feature = "project-codemine")]
+            &CODEMINE,
+        ];
+        for emblem in emblems {
+            let svg = emblem.icon_svg().unwrap();
+            let number = |name| {
+                let value =
+                    root_attr(&svg, name).unwrap_or_else(|| panic!("{}: no {name}", emblem.name));
+                value.parse::<f64>().unwrap_or_else(|_| {
+                    panic!("{}: {name}=\"{value}\" is not in user units", emblem.name)
+                })
+            };
+            let view_box: Vec<f64> = root_attr(&svg, "viewBox")
+                .unwrap_or_else(|| panic!("{}: no viewBox", emblem.name))
+                .split_whitespace()
+                .map(|n| n.parse().unwrap())
+                .collect();
+            assert!(
+                (number("width") - view_box[2]).abs() < 1e-3,
+                "{}",
+                emblem.name
+            );
+            assert!(
+                (number("height") - view_box[3]).abs() < 1e-3,
+                "{}",
+                emblem.name
+            );
+        }
+    }
+
     #[test]
     fn word_width_spans_the_kerned_columns() {
         let e = emblem(["◼◼ ◼◼◼", "◼  ◼ ◼", "◼  ◼◼◼"]);
