@@ -2,8 +2,6 @@ use pgp::composed::{Deserializable, Message, SignedPublicKey};
 use std::error::Error;
 use std::path::Path;
 
-pub fn sign() {}
-
 /// Check that the given artifact was signed by the private key.
 pub fn verify<P>(path: P) -> Result<(), Box<dyn Error>>
 where

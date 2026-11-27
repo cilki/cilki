@@ -11,16 +11,6 @@ struct Args {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Create cryptographic signature for artifact
-    #[cfg(feature = "verify")]
-    Sign {
-        /// File path of the artifact to sign
-        artifact: String,
-
-        /// File path of signing (private!) key
-        key: String,
-    },
-
     /// Verify cryptographic signature for artifact
     #[cfg(feature = "verify")]
     Verify {
@@ -36,11 +26,6 @@ enum Commands {
 fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
     match &args.command {
-        #[cfg(feature = "verify")]
-        Commands::Sign {
-            artifact: _,
-            key: _,
-        } => todo!(),
         #[cfg(feature = "verify")]
         Commands::Verify { artifact } => cilki::signing::verify(artifact)?,
         #[cfg(feature = "build-graphics")]
