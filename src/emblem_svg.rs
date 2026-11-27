@@ -67,10 +67,7 @@ impl<'a> EmblemRenderer<'a> {
             "{}",
             (self.emblem.margin_px * 2)
                 + self.emblem.icon_width.unwrap_or(0)
-                + ((self.emblem.word.first().unwrap().chars().count() - 1)
-                    * (self.emblem.rect_side_px + self.emblem.rect_gap_px))
-                + self.emblem.rect_side_px
-                - self.total_horizontal_adjust()
+                + self.emblem.word_width()
         );
         svg.height = format!(
             "{}",
@@ -86,15 +83,9 @@ impl<'a> EmblemRenderer<'a> {
     fn generate_rects(&self) -> Vec<SvgRect> {
         let mut rects = Vec::new();
 
-        // Makes the horizontal spacing a little bit nicer
-        let mut horizontal_adjust = 0;
-
-        for c in 0..self.emblem.word.first().unwrap().chars().count() {
-            // Track empty columns
-            let mut empty = true;
+        for (c, offset) in self.emblem.column_offsets().into_iter().enumerate() {
             for r in 0..self.emblem.word.len() {
-                if self.emblem.word[r].chars().nth(c).unwrap() != ' ' {
-                    empty = false;
+                if self.emblem.word[r].chars().nth(c).unwrap_or(' ') != ' ' {
                     rects.push(SvgRect {
                         style: format!("fill:{}", self.emblem.color),
                         id: format!("{r}-{c}"),
@@ -104,11 +95,9 @@ impl<'a> EmblemRenderer<'a> {
                             "{}",
                             // Leave some space for the margin
                             self.emblem.margin_px
-                        // Leave some space for the icon if present
-                        + self.emblem.icon_width.unwrap_or(0)
-                        + (c * self.emblem.rect_side_px + c * self.emblem.rect_gap_px)
-                        // Remove some space between each letter
-                        - horizontal_adjust
+                            // Leave some space for the icon if present
+                            + self.emblem.icon_width.unwrap_or(0)
+                            + offset
                         ),
                         y: format!(
                             "{}",
@@ -119,32 +108,8 @@ impl<'a> EmblemRenderer<'a> {
                     });
                 }
             }
-
-            if empty {
-                horizontal_adjust += 3;
-            }
         }
 
         return rects;
-    }
-
-    fn total_horizontal_adjust(&self) -> usize {
-        // Makes the horizontal spacing a little bit nicer
-        let mut horizontal_adjust = 0;
-
-        for c in 0..self.emblem.word.first().unwrap().chars().count() {
-            // Track empty columns
-            let mut empty = true;
-            for r in 0..self.emblem.word.len() {
-                if self.emblem.word[r].chars().nth(c).unwrap() != ' ' {
-                    empty = false;
-                }
-            }
-
-            if empty {
-                horizontal_adjust += 3;
-            }
-        }
-        return horizontal_adjust;
     }
 }

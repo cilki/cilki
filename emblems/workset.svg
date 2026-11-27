@@ -1,4 +1,4 @@
-<svg width="261" height="69" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="249" height="69" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <g transform="translate(3,3)">
     <g>
       <path id="curve" style="stroke:#3776c8" d="M 32 12 Q 56 20 32 32 Q 8 44 32 52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -29,29 +29,29 @@
     <rect style="fill:#3776c8" id="3-10" width="7" height="7" x="131" y="31" rx="1"/>
     <rect style="fill:#3776c8" id="4-10" width="7" height="7" x="131" y="39" rx="1"/>
     <rect style="fill:#3776c8" id="2-11" width="7" height="7" x="139" y="23" rx="1"/>
-    <rect style="fill:#3776c8" id="2-13" width="7" height="7" x="152" y="23" rx="1"/>
-    <rect style="fill:#3776c8" id="3-13" width="7" height="7" x="152" y="31" rx="1"/>
-    <rect style="fill:#3776c8" id="4-13" width="7" height="7" x="152" y="39" rx="1"/>
-    <rect style="fill:#3776c8" id="3-14" width="7" height="7" x="160" y="31" rx="1"/>
-    <rect style="fill:#3776c8" id="2-15" width="7" height="7" x="168" y="23" rx="1"/>
-    <rect style="fill:#3776c8" id="4-15" width="7" height="7" x="168" y="39" rx="1"/>
-    <rect style="fill:#3776c8" id="4-17" width="7" height="7" x="181" y="39" rx="1"/>
-    <rect style="fill:#3776c8" id="2-18" width="7" height="7" x="189" y="23" rx="1"/>
-    <rect style="fill:#3776c8" id="3-18" width="7" height="7" x="189" y="31" rx="1"/>
-    <rect style="fill:#3776c8" id="4-18" width="7" height="7" x="189" y="39" rx="1"/>
-    <rect style="fill:#3776c8" id="2-19" width="7" height="7" x="197" y="23" rx="1"/>
-    <rect style="fill:#3776c8" id="3-21" width="7" height="7" x="210" y="31" rx="1"/>
-    <rect style="fill:#3776c8" id="2-22" width="7" height="7" x="218" y="23" rx="1"/>
-    <rect style="fill:#3776c8" id="3-22" width="7" height="7" x="218" y="31" rx="1"/>
-    <rect style="fill:#3776c8" id="4-22" width="7" height="7" x="218" y="39" rx="1"/>
-    <rect style="fill:#3776c8" id="2-23" width="7" height="7" x="226" y="23" rx="1"/>
-    <rect style="fill:#3776c8" id="4-23" width="7" height="7" x="226" y="39" rx="1"/>
-    <rect style="fill:#3776c8" id="0-25" width="7" height="7" x="239" y="7" rx="1"/>
-    <rect style="fill:#3776c8" id="1-25" width="7" height="7" x="239" y="15" rx="1"/>
-    <rect style="fill:#3776c8" id="2-25" width="7" height="7" x="239" y="23" rx="1"/>
-    <rect style="fill:#3776c8" id="3-25" width="7" height="7" x="239" y="31" rx="1"/>
-    <rect style="fill:#3776c8" id="4-25" width="7" height="7" x="239" y="39" rx="1"/>
-    <rect style="fill:#3776c8" id="1-26" width="7" height="7" x="247" y="15" rx="1"/>
-    <rect style="fill:#3776c8" id="4-26" width="7" height="7" x="247" y="39" rx="1"/>
+    <rect style="fill:#3776c8" id="2-13" width="7" height="7" x="149" y="23" rx="1"/>
+    <rect style="fill:#3776c8" id="3-13" width="7" height="7" x="149" y="31" rx="1"/>
+    <rect style="fill:#3776c8" id="4-13" width="7" height="7" x="149" y="39" rx="1"/>
+    <rect style="fill:#3776c8" id="3-14" width="7" height="7" x="157" y="31" rx="1"/>
+    <rect style="fill:#3776c8" id="2-15" width="7" height="7" x="165" y="23" rx="1"/>
+    <rect style="fill:#3776c8" id="4-15" width="7" height="7" x="165" y="39" rx="1"/>
+    <rect style="fill:#3776c8" id="4-17" width="7" height="7" x="175" y="39" rx="1"/>
+    <rect style="fill:#3776c8" id="2-18" width="7" height="7" x="183" y="23" rx="1"/>
+    <rect style="fill:#3776c8" id="3-18" width="7" height="7" x="183" y="31" rx="1"/>
+    <rect style="fill:#3776c8" id="4-18" width="7" height="7" x="183" y="39" rx="1"/>
+    <rect style="fill:#3776c8" id="2-19" width="7" height="7" x="191" y="23" rx="1"/>
+    <rect style="fill:#3776c8" id="3-21" width="7" height="7" x="201" y="31" rx="1"/>
+    <rect style="fill:#3776c8" id="2-22" width="7" height="7" x="209" y="23" rx="1"/>
+    <rect style="fill:#3776c8" id="3-22" width="7" height="7" x="209" y="31" rx="1"/>
+    <rect style="fill:#3776c8" id="4-22" width="7" height="7" x="209" y="39" rx="1"/>
+    <rect style="fill:#3776c8" id="2-23" width="7" height="7" x="217" y="23" rx="1"/>
+    <rect style="fill:#3776c8" id="4-23" width="7" height="7" x="217" y="39" rx="1"/>
+    <rect style="fill:#3776c8" id="0-25" width="7" height="7" x="227" y="7" rx="1"/>
+    <rect style="fill:#3776c8" id="1-25" width="7" height="7" x="227" y="15" rx="1"/>
+    <rect style="fill:#3776c8" id="2-25" width="7" height="7" x="227" y="23" rx="1"/>
+    <rect style="fill:#3776c8" id="3-25" width="7" height="7" x="227" y="31" rx="1"/>
+    <rect style="fill:#3776c8" id="4-25" width="7" height="7" x="227" y="39" rx="1"/>
+    <rect style="fill:#3776c8" id="1-26" width="7" height="7" x="235" y="15" rx="1"/>
+    <rect style="fill:#3776c8" id="4-26" width="7" height="7" x="235" y="39" rx="1"/>
   </g>
 </svg>

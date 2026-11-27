@@ -221,7 +221,100 @@ pub const CODEMINE: Emblem = Emblem {
     year: 2026,
 };
 
+/// How much each empty column of the word grid is narrowed, in pixels. The
+/// grid separates letters with one empty column, which at full width would
+/// read as a gap far wider than the letters' own strokes.
+const EMPTY_COLUMN_TIGHTEN_PX: usize = 3;
+
+/// The closest that kerning may bring two letters' bounding boxes, in pixels.
+/// It stays well above the gap between the blocks of one letter, so that
+/// neighbouring letters never read as one.
+const MIN_LETTER_GAP_PX: usize = 3;
+
 impl Emblem {
+    /// The horizontal position of each column of the word grid, in pixels
+    /// from the left edge of the first column.
+    ///
+    /// Columns within a letter sit one block apart, and each empty column is
+    /// narrowed. On top of that, each pair of neighbouring letters is kerned
+    /// by their shapes: the empty cells that the letters' outlines leave
+    /// between them, averaged over the rows where both letters have a block,
+    /// are taken out of the gap (down to `MIN_LETTER_GAP_PX`). Letters with
+    /// flat facing sides, such as `o` and `u`, keep the plain gap, while open
+    /// shapes such as `r`, `t` and `s` are drawn in towards their neighbour
+    /// instead of leaving a visible hole in the word.
+    ///
+    /// A letter is a run of columns with no empty column inside it, so two
+    /// letters drawn interlocking (as in the `ss` of `fossdb`) are kept as
+    /// they are.
+    pub fn column_offsets(&self) -> Vec<usize> {
+        let grid: Vec<Vec<bool>> = self
+            .word
+            .iter()
+            .map(|row| row.chars().map(|cell| cell != ' ').collect())
+            .collect();
+        let filled = |r: usize, c: usize| grid[r].get(c).copied().unwrap_or(false);
+        let columns = grid.iter().map(Vec::len).max().unwrap_or(0);
+        let empty = |c: usize| (0..grid.len()).all(|r| !filled(r, c));
+
+        let side = self.rect_side_px;
+        let step = side + self.rect_gap_px;
+
+        let mut offsets = Vec::with_capacity(columns);
+        let mut x = 0;
+        // The column range of the letter before the current one
+        let mut previous: Option<(usize, usize)> = None;
+        let mut c = 0;
+        while c < columns {
+            if empty(c) {
+                offsets.push(x);
+                x += step.saturating_sub(EMPTY_COLUMN_TIGHTEN_PX);
+                c += 1;
+                continue;
+            }
+
+            let start = c;
+            let end = (start..columns).take_while(|&c| !empty(c)).last().unwrap();
+
+            if let Some((prev_start, prev_end)) = previous {
+                let prev_right = offsets[prev_end] + side;
+                let gap = x - prev_right;
+
+                // The empty cells between the two outlines, per shared row
+                let clearances: Vec<usize> = (0..grid.len())
+                    .filter_map(|r| {
+                        let right = (prev_start..=prev_end).rev().find(|&c| filled(r, c))?;
+                        let left = (start..=end).find(|&c| filled(r, c))?;
+                        Some((prev_end - right) + (left - start))
+                    })
+                    .collect();
+
+                if !clearances.is_empty() {
+                    let total: usize = clearances.iter().sum::<usize>() * step;
+                    let average = (total + clearances.len() / 2) / clearances.len();
+                    x = prev_right + gap.saturating_sub(average).max(MIN_LETTER_GAP_PX.min(gap));
+                }
+            }
+
+            for _ in start..=end {
+                offsets.push(x);
+                x += step;
+            }
+            previous = Some((start, end));
+            c = end + 1;
+        }
+
+        offsets
+    }
+
+    /// The width of the word in pixels, from the left edge of its first
+    /// column to the right edge of its last.
+    pub fn word_width(&self) -> usize {
+        self.column_offsets()
+            .last()
+            .map_or(0, |x| x + self.rect_side_px)
+    }
+
     /// The project color as RGB components, parsed from its `#rrggbb` string.
     pub fn rgb(&self) -> (u8, u8, u8) {
         let hex = self.color.strip_prefix('#').unwrap_or(self.color);
@@ -293,28 +386,14 @@ impl Emblem {
         let step = side + self.rect_gap_px;
         let margin = self.margin_px;
         let icon_width = self.icon_width.unwrap_or(0);
-        let columns = self.word.first().map_or(0, |row| row.chars().count());
+        let offsets = self.column_offsets();
 
-        // The block letters, column by column. An empty column pulls
-        // everything after it a little closer, which is what keeps the letters
-        // from reading as evenly spaced cells.
-        let total_adjust: usize = (0..columns)
-            .filter(|c| {
-                self.word
-                    .iter()
-                    .all(|row| row.chars().nth(*c).unwrap_or(' ') == ' ')
-            })
-            .count()
-            * 3;
-
+        // The block letters, column by column
         let mut rects = String::new();
-        let mut adjust = 0;
-        for c in 0..columns {
-            let mut empty = true;
+        for (c, offset) in offsets.iter().enumerate() {
             for (r, row) in self.word.iter().enumerate() {
                 if row.chars().nth(c).unwrap_or(' ') != ' ' {
-                    empty = false;
-                    let x = margin + icon_width + c * step - adjust;
+                    let x = margin + icon_width + offset;
                     let y = margin + r * step;
                     rects.push_str(&format!(
                         r#"<rect style="fill:{}" id="{r}-{c}" width="{side}" height="{side}" x="{x}" y="{y}" rx="1"/>"#,
@@ -322,13 +401,9 @@ impl Emblem {
                     ));
                 }
             }
-            if empty {
-                adjust += 3;
-            }
         }
 
-        let width =
-            margin * 2 + icon_width + columns.saturating_sub(1) * step + side - total_adjust;
+        let width = margin * 2 + icon_width + self.word_width();
         let height = margin * 2 + (self.word.len() - 1) * step + side;
 
         let background = bg_style.map_or(String::new(), |style| {
@@ -348,5 +423,85 @@ impl Emblem {
         format!(
             r#"<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none">{background}{icon}<g>{rects}</g></svg>"#
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An emblem of the given rows, padded with empty rows, and with blocks
+    /// 7px wide and 1px apart.
+    fn emblem(rows: [&'static str; 3]) -> Emblem {
+        let blank = "";
+        Emblem {
+            name: "test",
+            word: [blank, blank, rows[0], rows[1], rows[2], blank, blank],
+            margin_px: 7,
+            rect_side_px: 7,
+            rect_gap_px: 1,
+            color: "#000000",
+            icon: "",
+            icon_width: None,
+            year: 2026,
+        }
+    }
+
+    /// The gap in pixels between the right edge of column `a` and the left
+    /// edge of column `b`.
+    fn gap(emblem: &Emblem, a: usize, b: usize) -> usize {
+        let offsets = emblem.column_offsets();
+        offsets[b] - (offsets[a] + emblem.rect_side_px)
+    }
+
+    #[test]
+    fn flat_sides_keep_the_plain_gap() {
+        // Two `o`s: their facing sides are solid, so nothing to take in
+        let e = emblem(["◼◼◼ ◼◼◼", "◼ ◼ ◼ ◼", "◼◼◼ ◼◼◼"]);
+        assert_eq!(gap(&e, 2, 4), 6);
+        // Columns inside a letter stay one block apart
+        assert_eq!(e.column_offsets()[..3], [0, 8, 16]);
+    }
+
+    #[test]
+    fn open_sides_are_drawn_in() {
+        // An `r` before an `o`: the `r` has a block in its right column on
+        // the top row only, leaving a hole beside the `o` below it
+        let e = emblem(["◼◼ ◼◼◼", "◼  ◼ ◼", "◼  ◼◼◼"]);
+        assert_eq!(gap(&e, 1, 3), MIN_LETTER_GAP_PX);
+    }
+
+    #[test]
+    fn small_clearance_is_taken_out_of_the_gap() {
+        // Only one of the three shared rows has an empty cell between the
+        // letters: an average of 8px / 3, which rounds to 3px
+        let e = emblem(["◼◼ ◼◼", "◼◼ ◼◼", "◼  ◼◼"]);
+        assert_eq!(gap(&e, 1, 3), 3);
+        let e = emblem(["◼◼◼ ◼◼◼", "◼◼◼ ◼◼◼", "◼◼  ◼◼◼"]);
+        assert_eq!(gap(&e, 2, 4), 3);
+    }
+
+    #[test]
+    fn rows_with_only_one_letter_are_ignored() {
+        // The ascender of the `d` has nothing beside it
+        let e = emblem(["  ◼    ", "◼◼◼ ◼◼◼", "◼◼◼ ◼◼◼"]);
+        assert_eq!(gap(&e, 2, 4), 6);
+    }
+
+    #[test]
+    fn interlocking_letters_are_left_alone() {
+        // No empty column between them, so they are one run of columns
+        let e = emblem(["◼◼ ◼◼", "◼◼◼◼◼", " ◼◼ ◼"]);
+        assert_eq!(e.column_offsets(), [0, 8, 16, 24, 32]);
+    }
+
+    #[test]
+    fn word_width_spans_the_kerned_columns() {
+        let e = emblem(["◼◼ ◼◼◼", "◼  ◼ ◼", "◼  ◼◼◼"]);
+        // `r` is 15px wide, then the 3px kerned gap, then a 23px `o`
+        assert_eq!(e.word_width(), 15 + 3 + 23);
+        assert!(e
+            .to_svg_string(None)
+            .contains(&format!(r#"width="{}""#, 7 * 2 + 15 + 3 + 23)));
     }
 }
