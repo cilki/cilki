@@ -22,47 +22,92 @@
            d="M 25,-8.5 V 53" />
       </g>
 
-      <!-- Keyboard, horizontal and scaled into the bottom half of the icon -->
-      <g id="keyboard" transform="translate(25,37.4) scale(0.86) translate(-25,-35.5)">
+      <!-- Keyboard, horizontal and scaled into the bottom half of the icon, split
+           in two along a jagged crack with the halves knocked apart -->
+      <g id="keyboard" transform="translate(25,37.6) scale(0.8) translate(-25,-35.5)">
+        <defs>
+          <!-- Keys stop short of the crack by about the margin they keep from the border -->
+          <clipPath id="keys-left">
+            <polygon points="0,20 23.4,20 23.4,24 21.4,28.2 24.6,32.0 21.8,36.2 24.4,40.0 22.0,43.6 23.6,47.0 23.6,50 0,50" />
+          </clipPath>
+          <clipPath id="keys-right">
+            <polygon points="50,20 27.4,20 27.4,24 25.4,28.2 28.6,32.0 25.8,36.2 28.4,40.0 26.0,43.6 27.6,47.0 27.6,50 50,50" />
+          </clipPath>
 
-      <rect
-         id="keyboard-edge"
-         style="fill:none;stroke:#000000;stroke-width:2.8;stroke-linejoin:round"
-         x="2.0" y="24.0" width="46.0" height="23.0" rx="1.5" />
+          <!-- The border runs past the crack and is trimmed to it, so its ends follow the break -->
+          <clipPath id="edge-left">
+            <polygon points="0,20 27.3,20 25.4,24 23.4,28.2 26.6,32.0 23.8,36.2 26.4,40.0 24.0,43.6 25.6,47 27.0,50 0,50" />
+          </clipPath>
+          <clipPath id="edge-right">
+            <polygon points="50,20 27.3,20 25.4,24 23.4,28.2 26.6,32.0 23.8,36.2 26.4,40.0 24.0,43.6 25.6,47 27.0,50 50,50" />
+          </clipPath>
 
-      <!-- Keys: 3 rows of 9, then a spacebar row -->
-        <rect id="key-r1c1" style="fill:#000000" x="5.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c2" style="fill:#000000" x="9.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c3" style="fill:#000000" x="14.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c4" style="fill:#000000" x="18.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c5" style="fill:#000000" x="23.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c6" style="fill:#000000" x="27.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c7" style="fill:#000000" x="32.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c8" style="fill:#000000" x="36.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r1c9" style="fill:#000000" x="41.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c1" style="fill:#000000" x="5.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c2" style="fill:#000000" x="9.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c3" style="fill:#000000" x="14.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c4" style="fill:#000000" x="18.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c5" style="fill:#000000" x="23.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c6" style="fill:#000000" x="27.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c7" style="fill:#000000" x="32.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c8" style="fill:#000000" x="36.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r2c9" style="fill:#000000" x="41.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c1" style="fill:#000000" x="5.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c2" style="fill:#000000" x="9.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c3" style="fill:#000000" x="14.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c4" style="fill:#000000" x="18.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c5" style="fill:#000000" x="23.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c6" style="fill:#000000" x="27.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c7" style="fill:#000000" x="32.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c8" style="fill:#000000" x="36.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r3c9" style="fill:#000000" x="41.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r4c1" style="fill:#000000" x="5.4" y="40.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r4c2" style="fill:#000000" x="9.9" y="40.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="spacebar" style="fill:#000000" x="14.4" y="40.6" width="21.3" height="3.3" rx="0.6" />
-        <rect id="key-r4c8" style="fill:#000000" x="36.9" y="40.6" width="3.3" height="3.3" rx="0.6" />
-        <rect id="key-r4c9" style="fill:#000000" x="41.4" y="40.6" width="3.3" height="3.3" rx="0.6" />
+          <!-- The crack, drawn thinner than the border and reaching through it,
+               trimmed flush with the border's outer edge -->
+          <clipPath id="crack-trim">
+            <rect x="0" y="22.6" width="50" height="25.8" />
+          </clipPath>
+          <polyline
+             id="crack"
+             style="fill:none;stroke:#000000;stroke-width:1.2;stroke-linejoin:miter"
+             points="26.07,22.6 25.4,24 23.4,28.2 26.6,32.0 23.8,36.2 26.4,40.0 24.0,43.6 25.6,47 26.26,48.4" />
+
+          <!-- Keys: 3 rows of 9, then a spacebar row -->
+          <g id="keys">
+            <rect id="key-r1c1" style="fill:#000000" x="5.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r1c2" style="fill:#000000" x="9.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r1c3" style="fill:#000000" x="14.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r1c4" style="fill:#000000" x="18.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r1c5" style="fill:#000000" x="23.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r1c6" style="fill:#000000" x="27.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r1c7" style="fill:#000000" x="32.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r1c8" style="fill:#000000" x="36.9" y="27.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r1c9" style="fill:#000000" x="41.4" y="27.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r2c1" style="fill:#000000" x="5.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r2c2" style="fill:#000000" x="9.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r2c3" style="fill:#000000" x="14.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r2c4" style="fill:#000000" x="18.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r2c5" style="fill:#000000" x="23.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r2c6" style="fill:#000000" x="27.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r2c7" style="fill:#000000" x="32.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r2c8" style="fill:#000000" x="36.9" y="31.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r2c9" style="fill:#000000" x="41.4" y="31.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r3c1" style="fill:#000000" x="5.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r3c2" style="fill:#000000" x="9.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r3c3" style="fill:#000000" x="14.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r3c4" style="fill:#000000" x="18.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r3c5" style="fill:#000000" x="23.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r3c6" style="fill:#000000" x="27.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r3c7" style="fill:#000000" x="32.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r3c8" style="fill:#000000" x="36.9" y="36.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r3c9" style="fill:#000000" x="41.4" y="36.1" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r4c1" style="fill:#000000" x="5.4" y="40.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r4c2" style="fill:#000000" x="9.9" y="40.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="spacebar" style="fill:#000000" x="14.4" y="40.6" width="21.3" height="3.3" rx="0.6" />
+            <rect id="key-r4c8" style="fill:#000000" x="36.9" y="40.6" width="3.3" height="3.3" rx="0.6" />
+            <rect id="key-r4c9" style="fill:#000000" x="41.4" y="40.6" width="3.3" height="3.3" rx="0.6" />
+          </g>
+        </defs>
+
+        <g id="keyboard-left" transform="translate(-2.2,0) rotate(-4,25,47)">
+          <path
+             id="keyboard-left-edge"
+             style="fill:none;stroke:#000000;stroke-width:2.8;stroke-linejoin:round"
+             clip-path="url(#edge-left)"
+             d="M 28,24 H 3.5 A 1.5,1.5 0 0 0 2,25.5 V 45.5 A 1.5,1.5 0 0 0 3.5,47 H 28" />
+          <use href="#crack" clip-path="url(#crack-trim)" />
+          <use href="#keys" clip-path="url(#keys-left)" />
+        </g>
+
+        <g id="keyboard-right" transform="translate(2.2,0) rotate(4,25,47)">
+          <path
+             id="keyboard-right-edge"
+             style="fill:none;stroke:#000000;stroke-width:2.8;stroke-linejoin:round"
+             clip-path="url(#edge-right)"
+             d="M 23,24 H 46.5 A 1.5,1.5 0 0 1 48,25.5 V 45.5 A 1.5,1.5 0 0 1 46.5,47 H 23" />
+          <use href="#crack" clip-path="url(#crack-trim)" />
+          <use href="#keys" clip-path="url(#keys-right)" />
+        </g>
       </g>
     </g>
   </g>
