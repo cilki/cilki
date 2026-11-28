@@ -4,7 +4,7 @@ description = "Contains general information about cilki's projects"
 edition = "2021"
 license = "Unlicense"
 name = "cilki"
-version = "0.2.1"
+version = "0.2.2"
 
 [dependencies]
 clap = { version = "4.4.8", features = ["derive"] }

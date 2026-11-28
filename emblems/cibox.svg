@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="181" height="69" viewBox="0 0 181 69" fill="none"><g transform="translate(3,3)"><svg
+   width="50"
+   height="50"
+   viewBox="0 0 50 50"
+   version="1.1"
+   xmlns="http://www.w3.org/2000/svg">
+  <g id="layer1">
+
+    <!-- Top, narrowing toward the back -->
+    <path
+       id="top"
+       style="fill:none;stroke:#37c88b;stroke-width:3.0;stroke-linejoin:round"
+       d="M 4,19 L 12,10.5 H 38 L 46,19 Z" />
+
+    <!-- Back edges dropping from the far corners to the front, giving the box depth -->
+    <path
+       id="depth"
+       style="fill:none;stroke:#37c88b;stroke-width:3.0;stroke-linecap:round"
+       d="M 12,10.5 V 19 M 38,10.5 V 19" />
+
+    <!-- Front -->
+    <rect
+       id="front"
+       style="fill:none;stroke:#37c88b;stroke-width:3.0;stroke-linejoin:round"
+       x="4" y="19" width="42" height="24" rx="1.5" />
+
+    <!-- A passing check in a circle, centered on the front -->
+    <circle
+       id="check-ring"
+       style="fill:none;stroke:#37c88b;stroke-width:1.8"
+       cx="25" cy="31" r="8" />
+    <path
+       id="check"
+       style="fill:none;stroke:#37c88b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"
+       d="M 21,31 L 24,34 L 29,28" />
+  </g>
+</svg>
+</g><g><rect style="fill:#37c88b" id="2-0" width="7" height="7" x="57" y="23" rx="1"/><rect style="fill:#37c88b" id="3-0" width="7" height="7" x="57" y="31" rx="1"/><rect style="fill:#37c88b" id="4-0" width="7" height="7" x="57" y="39" rx="1"/><rect style="fill:#37c88b" id="2-1" width="7" height="7" x="65" y="23" rx="1"/><rect style="fill:#37c88b" id="4-1" width="7" height="7" x="65" y="39" rx="1"/><rect style="fill:#37c88b" id="2-2" width="7" height="7" x="73" y="23" rx="1"/><rect style="fill:#37c88b" id="4-2" width="7" height="7" x="73" y="39" rx="1"/><rect style="fill:#37c88b" id="2-4" width="7" height="7" x="83" y="23" rx="1"/><rect style="fill:#37c88b" id="3-4" width="7" height="7" x="83" y="31" rx="1"/><rect style="fill:#37c88b" id="4-4" width="7" height="7" x="83" y="39" rx="1"/><rect style="fill:#37c88b" id="0-6" width="7" height="7" x="96" y="7" rx="1"/><rect style="fill:#37c88b" id="1-6" width="7" height="7" x="96" y="15" rx="1"/><rect style="fill:#37c88b" id="2-6" width="7" height="7" x="96" y="23" rx="1"/><rect style="fill:#37c88b" id="3-6" width="7" height="7" x="96" y="31" rx="1"/><rect style="fill:#37c88b" id="4-6" width="7" height="7" x="96" y="39" rx="1"/><rect style="fill:#37c88b" id="2-7" width="7" height="7" x="104" y="23" rx="1"/><rect style="fill:#37c88b" id="4-7" width="7" height="7" x="104" y="39" rx="1"/><rect style="fill:#37c88b" id="2-8" width="7" height="7" x="112" y="23" rx="1"/><rect style="fill:#37c88b" id="3-8" width="7" height="7" x="112" y="31" rx="1"/><rect style="fill:#37c88b" id="4-8" width="7" height="7" x="112" y="39" rx="1"/><rect style="fill:#37c88b" id="2-10" width="7" height="7" x="125" y="23" rx="1"/><rect style="fill:#37c88b" id="3-10" width="7" height="7" x="125" y="31" rx="1"/><rect style="fill:#37c88b" id="4-10" width="7" height="7" x="125" y="39" rx="1"/><rect style="fill:#37c88b" id="2-11" width="7" height="7" x="133" y="23" rx="1"/><rect style="fill:#37c88b" id="4-11" width="7" height="7" x="133" y="39" rx="1"/><rect style="fill:#37c88b" id="2-12" width="7" height="7" x="141" y="23" rx="1"/><rect style="fill:#37c88b" id="3-12" width="7" height="7" x="141" y="31" rx="1"/><rect style="fill:#37c88b" id="4-12" width="7" height="7" x="141" y="39" rx="1"/><rect style="fill:#37c88b" id="2-14" width="7" height="7" x="151" y="23" rx="1"/><rect style="fill:#37c88b" id="4-14" width="7" height="7" x="151" y="39" rx="1"/><rect style="fill:#37c88b" id="3-15" width="7" height="7" x="159" y="31" rx="1"/><rect style="fill:#37c88b" id="2-16" width="7" height="7" x="167" y="23" rx="1"/><rect style="fill:#37c88b" id="4-16" width="7" height="7" x="167" y="39" rx="1"/></g></svg>

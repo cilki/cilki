@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="189" height="69" viewBox="0 0 189 69" fill="none"><g><rect style="fill:#333333" id="background" width="100%" height="100%" rx="3%"/></g><g transform="translate(3,3)"><svg
+   width="50"
+   height="50"
+   viewBox="0 0 50 50"
+   version="1.1"
+   xmlns="http://www.w3.org/2000/svg">
+  <g id="layer1">
+
+    <!-- A wide, flat gesso brush, authored upright and turned 45° so the bristles point down-left -->
+    <g id="brush" transform="rotate(45,25,25)">
+
+      <!-- Handle, swelling and then necking down into the ferrule, with a hole to hang it by -->
+      <path
+         id="handle"
+         style="fill:#c8c2b4;stroke:none;fill-rule:evenodd"
+         d="M 23.2,-3 A 1.8,1.8 0 0 1 26.8,-3 C 27.5,3 27.8,8 27.8,12 C 27.8,16.5 27.3,20 27.3,23.6 H 22.7 C 22.7,20 22.2,16.5 22.2,12 C 22.2,8 22.5,3 23.2,-3 Z
+            M 25,-0.9 A 0.85,0.85 0 1 0 25,0.8 A 0.85,0.85 0 1 0 25,-0.9 Z" />
+
+      <!-- Ferrule, crimped onto the handle in bands and flattening out toward the bristles -->
+      <rect id="ferrule-band1" style="fill:#c8c2b4" x="21.6" y="23.2" width="6.8" height="2.6" rx="0.5" />
+      <rect id="ferrule-band2" style="fill:#c8c2b4" x="21.3" y="27" width="7.4" height="2.4" rx="0.5" />
+      <path
+         id="ferrule"
+         style="fill:#c8c2b4;stroke:none"
+         d="M 21.2,30.6 H 28.8 L 30.8,35.2 Q 30.8,35.8 30.2,35.8 H 19.8 Q 19.2,35.8 19.2,35.2 Z" />
+
+      <!-- Bristles, flaring out to a flat edge, with splits between the tufts -->
+      <path
+         id="bristles"
+         style="fill:#c8c2b4;stroke:none;fill-rule:evenodd"
+         d="M 19.7,36.8 H 30.3 L 32,48.4 Q 32,49.4 31,49.4 H 19 Q 18,49.4 18,48.4 Z
+            M 21.95,38.6 H 22.85 L 22.35,46.8 H 21.45 Z
+            M 24.55,38.6 H 25.45 V 46.8 H 24.55 Z
+            M 27.15,38.6 H 28.05 L 28.55,46.8 H 27.65 Z" />
+    </g>
+  </g>
+</svg>
+</g><g><rect style="fill:#c8c2b4" id="2-0" width="7" height="7" x="57" y="23" rx="1"/><rect style="fill:#c8c2b4" id="3-0" width="7" height="7" x="57" y="31" rx="1"/><rect style="fill:#c8c2b4" id="4-0" width="7" height="7" x="57" y="39" rx="1"/><rect style="fill:#c8c2b4" id="6-0" width="7" height="7" x="57" y="55" rx="1"/><rect style="fill:#c8c2b4" id="2-1" width="7" height="7" x="65" y="23" rx="1"/><rect style="fill:#c8c2b4" id="4-1" width="7" height="7" x="65" y="39" rx="1"/><rect style="fill:#c8c2b4" id="6-1" width="7" height="7" x="65" y="55" rx="1"/><rect style="fill:#c8c2b4" id="2-2" width="7" height="7" x="73" y="23" rx="1"/><rect style="fill:#c8c2b4" id="3-2" width="7" height="7" x="73" y="31" rx="1"/><rect style="fill:#c8c2b4" id="4-2" width="7" height="7" x="73" y="39" rx="1"/><rect style="fill:#c8c2b4" id="5-2" width="7" height="7" x="73" y="47" rx="1"/><rect style="fill:#c8c2b4" id="6-2" width="7" height="7" x="73" y="55" rx="1"/><rect style="fill:#c8c2b4" id="3-4" width="7" height="7" x="83" y="31" rx="1"/><rect style="fill:#c8c2b4" id="2-5" width="7" height="7" x="91" y="23" rx="1"/><rect style="fill:#c8c2b4" id="3-5" width="7" height="7" x="91" y="31" rx="1"/><rect style="fill:#c8c2b4" id="4-5" width="7" height="7" x="91" y="39" rx="1"/><rect style="fill:#c8c2b4" id="2-6" width="7" height="7" x="99" y="23" rx="1"/><rect style="fill:#c8c2b4" id="4-6" width="7" height="7" x="99" y="39" rx="1"/><rect style="fill:#c8c2b4" id="4-8" width="7" height="7" x="109" y="39" rx="1"/><rect style="fill:#c8c2b4" id="2-9" width="7" height="7" x="117" y="23" rx="1"/><rect style="fill:#c8c2b4" id="3-9" width="7" height="7" x="117" y="31" rx="1"/><rect style="fill:#c8c2b4" id="4-9" width="7" height="7" x="117" y="39" rx="1"/><rect style="fill:#c8c2b4" id="2-10" width="7" height="7" x="125" y="23" rx="1"/><rect style="fill:#c8c2b4" id="4-11" width="7" height="7" x="133" y="39" rx="1"/><rect style="fill:#c8c2b4" id="2-12" width="7" height="7" x="141" y="23" rx="1"/><rect style="fill:#c8c2b4" id="3-12" width="7" height="7" x="141" y="31" rx="1"/><rect style="fill:#c8c2b4" id="4-12" width="7" height="7" x="141" y="39" rx="1"/><rect style="fill:#c8c2b4" id="2-13" width="7" height="7" x="149" y="23" rx="1"/><rect style="fill:#c8c2b4" id="2-15" width="7" height="7" x="159" y="23" rx="1"/><rect style="fill:#c8c2b4" id="3-15" width="7" height="7" x="159" y="31" rx="1"/><rect style="fill:#c8c2b4" id="4-15" width="7" height="7" x="159" y="39" rx="1"/><rect style="fill:#c8c2b4" id="2-16" width="7" height="7" x="167" y="23" rx="1"/><rect style="fill:#c8c2b4" id="4-16" width="7" height="7" x="167" y="39" rx="1"/><rect style="fill:#c8c2b4" id="2-17" width="7" height="7" x="175" y="23" rx="1"/><rect style="fill:#c8c2b4" id="3-17" width="7" height="7" x="175" y="31" rx="1"/><rect style="fill:#c8c2b4" id="4-17" width="7" height="7" x="175" y="39" rx="1"/></g></svg>

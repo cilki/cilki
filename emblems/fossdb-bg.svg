@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="218" height="69" viewBox="0 0 218 69" fill="none"><g><rect style="fill:#333333" id="background" width="100%" height="100%" rx="3%"/></g><g transform="translate(3,3)"><svg
+   width="50"
+   height="50"
+   viewBox="0 0 50 50"
+   version="1.1"
+   xmlns="http://www.w3.org/2000/svg">
+  <g id="layer1">
+
+    <!-- A small-parts cabinet: a grid of drawers -->
+    <g id="cabinet">
+      <rect
+         id="body"
+         style="fill:none;stroke:#37c88b;stroke-width:3.0;stroke-linejoin:round"
+         x="5" y="4" width="40" height="36" rx="1.5" />
+      <path
+         id="feet"
+         style="fill:none;stroke:#37c88b;stroke-width:3.0;stroke-linecap:round"
+         d="M 8,40 V 43.5 M 42,40 V 43.5" />
+
+      <!-- Drawers, each with a pull, in 3 rows of 3 -->
+      <g id="drawers" style="fill:none;stroke:#37c88b;stroke-width:2.0;stroke-linejoin:round">
+        <rect id="drawer-r1c1" x="8.2" y="7.2" width="9.6" height="8.3" rx="0.8" />
+        <rect id="drawer-r1c2" x="20.2" y="7.2" width="9.6" height="8.3" rx="0.8" />
+        <rect id="drawer-r1c3" x="32.2" y="7.2" width="9.6" height="8.3" rx="0.8" />
+        <rect id="drawer-r2c1" x="8.2" y="17.9" width="9.6" height="8.3" rx="0.8" />
+        <rect id="drawer-r2c2" x="20.2" y="17.9" width="9.6" height="8.3" rx="0.8" />
+        <rect id="drawer-r2c3" x="32.2" y="17.9" width="9.6" height="8.3" rx="0.8" />
+        <rect id="drawer-r3c1" x="8.2" y="28.6" width="9.6" height="8.3" rx="0.8" />
+        <rect id="drawer-r3c2" x="20.2" y="28.6" width="9.6" height="8.3" rx="0.8" />
+        <rect id="drawer-r3c3" x="32.2" y="28.6" width="9.6" height="8.3" rx="0.8" />
+      </g>
+      <path
+         id="pulls"
+         style="fill:none;stroke:#37c88b;stroke-width:2.2;stroke-linecap:round"
+         d="M 11.4,12 H 14.6 M 23.4,12 H 26.6 M 35.4,12 H 38.6
+            M 11.4,22.7 H 14.6 M 23.4,22.7 H 26.6 M 35.4,22.7 H 38.6
+            M 11.4,33.4 H 14.6 M 23.4,33.4 H 26.6 M 35.4,33.4 H 38.6" />
+    </g>
+  </g>
+</svg>
+</g><g><rect style="fill:#37c88b" id="2-0" width="7" height="7" x="57" y="23" rx="1"/><rect style="fill:#37c88b" id="0-1" width="7" height="7" x="65" y="7" rx="1"/><rect style="fill:#37c88b" id="1-1" width="7" height="7" x="65" y="15" rx="1"/><rect style="fill:#37c88b" id="2-1" width="7" height="7" x="65" y="23" rx="1"/><rect style="fill:#37c88b" id="3-1" width="7" height="7" x="65" y="31" rx="1"/><rect style="fill:#37c88b" id="4-1" width="7" height="7" x="65" y="39" rx="1"/><rect style="fill:#37c88b" id="0-2" width="7" height="7" x="73" y="7" rx="1"/><rect style="fill:#37c88b" id="2-2" width="7" height="7" x="73" y="23" rx="1"/><rect style="fill:#37c88b" id="2-4" width="7" height="7" x="83" y="23" rx="1"/><rect style="fill:#37c88b" id="3-4" width="7" height="7" x="83" y="31" rx="1"/><rect style="fill:#37c88b" id="4-4" width="7" height="7" x="83" y="39" rx="1"/><rect style="fill:#37c88b" id="2-5" width="7" height="7" x="91" y="23" rx="1"/><rect style="fill:#37c88b" id="4-5" width="7" height="7" x="91" y="39" rx="1"/><rect style="fill:#37c88b" id="2-6" width="7" height="7" x="99" y="23" rx="1"/><rect style="fill:#37c88b" id="3-6" width="7" height="7" x="99" y="31" rx="1"/><rect style="fill:#37c88b" id="4-6" width="7" height="7" x="99" y="39" rx="1"/><rect style="fill:#37c88b" id="4-8" width="7" height="7" x="109" y="39" rx="1"/><rect style="fill:#37c88b" id="2-9" width="7" height="7" x="117" y="23" rx="1"/><rect style="fill:#37c88b" id="3-9" width="7" height="7" x="117" y="31" rx="1"/><rect style="fill:#37c88b" id="4-9" width="7" height="7" x="117" y="39" rx="1"/><rect style="fill:#37c88b" id="2-10" width="7" height="7" x="125" y="23" rx="1"/><rect style="fill:#37c88b" id="4-11" width="7" height="7" x="133" y="39" rx="1"/><rect style="fill:#37c88b" id="2-12" width="7" height="7" x="141" y="23" rx="1"/><rect style="fill:#37c88b" id="3-12" width="7" height="7" x="141" y="31" rx="1"/><rect style="fill:#37c88b" id="4-12" width="7" height="7" x="141" y="39" rx="1"/><rect style="fill:#37c88b" id="2-13" width="7" height="7" x="149" y="23" rx="1"/><rect style="fill:#37c88b" id="2-15" width="7" height="7" x="159" y="23" rx="1"/><rect style="fill:#37c88b" id="3-15" width="7" height="7" x="159" y="31" rx="1"/><rect style="fill:#37c88b" id="4-15" width="7" height="7" x="159" y="39" rx="1"/><rect style="fill:#37c88b" id="2-16" width="7" height="7" x="167" y="23" rx="1"/><rect style="fill:#37c88b" id="4-16" width="7" height="7" x="167" y="39" rx="1"/><rect style="fill:#37c88b" id="0-17" width="7" height="7" x="175" y="7" rx="1"/><rect style="fill:#37c88b" id="1-17" width="7" height="7" x="175" y="15" rx="1"/><rect style="fill:#37c88b" id="2-17" width="7" height="7" x="175" y="23" rx="1"/><rect style="fill:#37c88b" id="3-17" width="7" height="7" x="175" y="31" rx="1"/><rect style="fill:#37c88b" id="4-17" width="7" height="7" x="175" y="39" rx="1"/><rect style="fill:#37c88b" id="0-19" width="7" height="7" x="188" y="7" rx="1"/><rect style="fill:#37c88b" id="1-19" width="7" height="7" x="188" y="15" rx="1"/><rect style="fill:#37c88b" id="2-19" width="7" height="7" x="188" y="23" rx="1"/><rect style="fill:#37c88b" id="3-19" width="7" height="7" x="188" y="31" rx="1"/><rect style="fill:#37c88b" id="4-19" width="7" height="7" x="188" y="39" rx="1"/><rect style="fill:#37c88b" id="2-20" width="7" height="7" x="196" y="23" rx="1"/><rect style="fill:#37c88b" id="4-20" width="7" height="7" x="196" y="39" rx="1"/><rect style="fill:#37c88b" id="2-21" width="7" height="7" x="204" y="23" rx="1"/><rect style="fill:#37c88b" id="3-21" width="7" height="7" x="204" y="31" rx="1"/><rect style="fill:#37c88b" id="4-21" width="7" height="7" x="204" y="39" rx="1"/></g></svg>
