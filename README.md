@@ -5,20 +5,22 @@
 Suppose we were in the business of making quilts. For many years I practiced
 sewing them by hand. I learned about different kinds of thread, poked myself
 many times, and produced some ugly ones at first which got better over time. I
-produced quite a few quilts by hand - somewhere around 250K lines by my
-estimate.
+produced quite a bit by hand - somewhere around 250K SLoC by my estimate.
 
-Now we suddenly have machines that make the quilts. Not just one that makes
-hand-sewing a little faster, but it makes the whole thing from start to finish.
-The results are basically just as good, and sometimes even better, than what I
-could do myself. And they do it faster and cheaper than a team of 20 hand
-seamsters.
+Now we suddenly have machines that make the quilts. Not just something that
+makes hand-sewing a little faster, but it makes the whole damn thing from start
+to finish. The results are basically just as good, and sometimes even better,
+than what I used to do by hand. And the craziest part is they do it faster and
+cheaper than a team of 20 hand seamsters.
 
 The previous generation machines could make the quilts really fast, but the
-results simply weren't as good as a proper hand-made quilt. Now, the customer
-can't even tell the difference. And, if it turns out they didn't like the color,
-the machines can turn around fundamental changes like that with unbelievable
-speed.
+results simply weren't as good as a proper hand-made quilt. Today, the customer
+can't even tell which ones have been painstakingly debugged by hand and which
+ones were extruded in 30 minutes.
+
+And the cherry on top is: if it turns out the customer didn't like the color of
+the final product, even after all of those long JAD sessions, the machines can
+turn around fundamental changes like that with previously impossible speed.
 
 ## Why I program
 
@@ -36,12 +38,15 @@ magnitude more code than before.
 
 It's like how I used to do math regularly in school. Then one day, I graduated
 and haven't done a math problem since. I still know about cosines and
-derivatives, but I couldn't write even a tenth of the proofs I used to.
+derivatives, but I couldn't write out even a tenth of the proofs I used to.
 
 Skills atrophy when you stop using them. I'm not as quick to recall stdlib
-functions or write Rust macros, which feels kind of sad. But what I've gained is
-speed unimaginable in a previous life. It's simply no longer efficient for me to
-write most code by hand.
+functions or write Rust macros, which feels kind of sad. It feels like I lost
+some capability. But, I've also gained capability that would be unimaginable in
+a previous life.
+
+So in a sense, I traded my past life of working mainly on the _mechanics_ of
+software to now working mainly on the _architecture_ of systems.
 
 ### It's design
 
@@ -56,8 +61,9 @@ programming must be important too.
 
 So the reason I program is: _design_.
 
-I simply like creating interesting and useful things. Hardware people are limited
-by the laws of physics. How boring; in software, you decide the "laws of physics".
+I simply like creating interesting and useful things. Hardware people are
+limited by the laws of physics. How boring; in software, you decide the "laws of
+physics" yourself.
 
 Prior to AI, I always had more imagination than implementation capability. Now
 the bottleneck is higher-level decision making. I still care about the _shape_

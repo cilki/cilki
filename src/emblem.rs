@@ -221,6 +221,27 @@ pub const CODEMINE: Emblem = Emblem {
     year: 2026,
 };
 
+#[cfg(feature = "project-gesso")]
+pub const GESSO: Emblem = Emblem {
+    name: "gesso",
+    word: [
+        "                  ",
+        "                  ",
+        "◼◼◼  ◼◼  ◼◼ ◼◼ ◼◼◼",
+        "◼ ◼ ◼◼   ◼  ◼  ◼ ◼",
+        "◼◼◼  ◼◼ ◼◼ ◼◼  ◼◼◼",
+        "  ◼               ",
+        "◼◼◼               ",
+    ],
+    margin_px: 7,
+    rect_side_px: 7,
+    rect_gap_px: 1,
+    color: "#c8c2b4",
+    icon: include_str!("../icons/gesso.svg"),
+    icon_width: Some(50),
+    year: 2026,
+};
+
 /// Every emblem whose project feature is enabled.
 pub const ALL: &[&Emblem] = &[
     #[cfg(feature = "project-sandpolis")]
@@ -243,6 +264,8 @@ pub const ALL: &[&Emblem] = &[
     &ATTEST,
     #[cfg(feature = "project-codemine")]
     &CODEMINE,
+    #[cfg(feature = "project-gesso")]
+    &GESSO,
 ];
 
 /// How much each empty column of the word grid is narrowed, in pixels. The
