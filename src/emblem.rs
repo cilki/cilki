@@ -195,12 +195,8 @@ pub const GESSO: Emblem = Emblem {
         "  ◼               ",
         "◼◼◼               ",
     ],
-    margin_px: 7,
-    rect_side_px: 7,
-    rect_gap_px: 1,
     color: "#c8c2b4",
     icon: include_str!("../icons/gesso.svg"),
-    icon_width: Some(50),
     year: 2026,
 };
 
