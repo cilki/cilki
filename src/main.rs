@@ -79,16 +79,20 @@ fn build_graphics() -> Result<(), Box<dyn Error>> {
                 println!("  ✓ Generated {}", path);
             }
 
-            // Write emblem rasters in varying sizes
+            // Write emblem rasters in varying sizes. Each size fixes the
+            // height and takes the width from the emblem's own aspect, so the
+            // raster is exactly the emblem with no padding, and blocks are the
+            // same size across emblems. The size in the file name is nominal:
+            // four times the height.
             let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default())?;
-            for (width, height) in [(256, 64), (512, 128), (1024, 256), (2048, 512)] {
-                let mut pixmap = Pixmap::new(width, height).expect("invalid size");
-                // Fit the emblem into the raster, keeping its aspect
+            for (nominal, height) in [(256, 64), (512, 128), (1024, 256), (2048, 512)] {
                 let size = tree.size();
-                let scale = (width as f32 / size.width()).min(height as f32 / size.height());
+                let scale = height as f32 / size.height();
+                let width = (size.width() * scale).round() as u32;
+                let mut pixmap = Pixmap::new(width, height).expect("invalid size");
                 resvg::render(&tree, Transform::from_scale(scale, scale), &mut pixmap.as_mut());
 
-                let path = format!("emblems/{}{}-{width}.png", emblem.name, bg_suffix);
+                let path = format!("emblems/{}{}-{nominal}.png", emblem.name, bg_suffix);
                 if write_if_changed(&path, &pixmap.encode_png()?)? {
                     println!("  ✓ Generated {} ({}x{})", path, width, height);
                 }
