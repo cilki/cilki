@@ -35,16 +35,3 @@ terminal-graphics = [
   "dep:ratatui",
   "dep:ratatui-image",
 ]
-
-# Each project can be enabled individually
-project-attest = []
-project-cibox = []
-project-codemine = []
-project-fossdb = []
-project-gesso = []
-project-goldboot = []
-project-outpost = []
-project-sandpolis = []
-project-solder = []
-project-turbine = []
-project-workset = []

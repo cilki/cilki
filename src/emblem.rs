@@ -11,7 +11,6 @@ pub struct Emblem {
     pub year: usize,
 }
 
-#[cfg(feature = "project-sandpolis")]
 pub const SANDPOLIS: Emblem = Emblem {
     name: "sandpolis",
     word: [
@@ -32,7 +31,6 @@ pub const SANDPOLIS: Emblem = Emblem {
     year: 2018,
 };
 
-#[cfg(feature = "project-goldboot")]
 pub const GOLDBOOT: Emblem = Emblem {
     name: "goldboot",
     word: [
@@ -53,7 +51,6 @@ pub const GOLDBOOT: Emblem = Emblem {
     year: 2022,
 };
 
-#[cfg(feature = "project-workset")]
 pub const WORKSET: Emblem = Emblem {
     name: "workset",
     word: [
@@ -74,7 +71,6 @@ pub const WORKSET: Emblem = Emblem {
     year: 2022,
 };
 
-#[cfg(feature = "project-turbine")]
 pub const TURBINE: Emblem = Emblem {
     name: "turbine",
     word: [
@@ -95,7 +91,6 @@ pub const TURBINE: Emblem = Emblem {
     year: 2023,
 };
 
-#[cfg(feature = "project-outpost")]
 pub const OUTPOST: Emblem = Emblem {
     name: "outpost",
     word: [
@@ -116,7 +111,6 @@ pub const OUTPOST: Emblem = Emblem {
     year: 2024,
 };
 
-#[cfg(feature = "project-cibox")]
 pub const CIBOX: Emblem = Emblem {
     name: "cibox",
     word: [
@@ -137,7 +131,6 @@ pub const CIBOX: Emblem = Emblem {
     year: 2025,
 };
 
-#[cfg(feature = "project-fossdb")]
 pub const FOSSDB: Emblem = Emblem {
     name: "fossdb",
     word: [
@@ -158,7 +151,6 @@ pub const FOSSDB: Emblem = Emblem {
     year: 2025,
 };
 
-#[cfg(feature = "project-solder")]
 pub const SOLDER: Emblem = Emblem {
     name: "solder",
     word: [
@@ -179,7 +171,6 @@ pub const SOLDER: Emblem = Emblem {
     year: 2026,
 };
 
-#[cfg(feature = "project-attest")]
 pub const ATTEST: Emblem = Emblem {
     name: "attest",
     word: [
@@ -200,7 +191,6 @@ pub const ATTEST: Emblem = Emblem {
     year: 2026,
 };
 
-#[cfg(feature = "project-codemine")]
 pub const CODEMINE: Emblem = Emblem {
     name: "codemine",
     word: [
@@ -221,7 +211,6 @@ pub const CODEMINE: Emblem = Emblem {
     year: 2026,
 };
 
-#[cfg(feature = "project-gesso")]
 pub const GESSO: Emblem = Emblem {
     name: "gesso",
     word: [
@@ -242,29 +231,18 @@ pub const GESSO: Emblem = Emblem {
     year: 2026,
 };
 
-/// Every emblem whose project feature is enabled.
+/// Every emblem.
 pub const ALL: &[&Emblem] = &[
-    #[cfg(feature = "project-sandpolis")]
     &SANDPOLIS,
-    #[cfg(feature = "project-goldboot")]
     &GOLDBOOT,
-    #[cfg(feature = "project-workset")]
     &WORKSET,
-    #[cfg(feature = "project-turbine")]
     &TURBINE,
-    #[cfg(feature = "project-outpost")]
     &OUTPOST,
-    #[cfg(feature = "project-cibox")]
     &CIBOX,
-    #[cfg(feature = "project-fossdb")]
     &FOSSDB,
-    #[cfg(feature = "project-solder")]
     &SOLDER,
-    #[cfg(feature = "project-attest")]
     &ATTEST,
-    #[cfg(feature = "project-codemine")]
     &CODEMINE,
-    #[cfg(feature = "project-gesso")]
     &GESSO,
 ];
 
