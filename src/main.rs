@@ -61,6 +61,26 @@ fn write_if_changed(path: &str, contents: &[u8]) -> std::io::Result<bool> {
     Ok(true)
 }
 
+/// Write `pixmap` to `path` as a PNG unless the file already holds the same
+/// picture, returning whether it was written.
+///
+/// Compared as pixels rather than bytes, because the same pixels do not always
+/// encode to the same bytes: `png` deflates with whichever flate2 backend the
+/// build ended up with, and `pgp` switches that to zlib-rs for the whole
+/// build. Compared as bytes, every PNG counts as changed whenever `verify` is
+/// not enabled the way it was when the files were generated.
+#[cfg(feature = "build-graphics")]
+fn write_png_if_changed(
+    path: &str,
+    pixmap: &resvg::tiny_skia::Pixmap,
+) -> Result<bool, Box<dyn Error>> {
+    if resvg::tiny_skia::Pixmap::load_png(path).is_ok_and(|existing| existing == *pixmap) {
+        return Ok(false);
+    }
+    pixmap.save_png(path)?;
+    Ok(true)
+}
+
 #[cfg(feature = "build-graphics")]
 fn build_graphics() -> Result<(), Box<dyn Error>> {
     use resvg::tiny_skia::{Pixmap, Transform};
@@ -93,7 +113,7 @@ fn build_graphics() -> Result<(), Box<dyn Error>> {
                 resvg::render(&tree, Transform::from_scale(scale, scale), &mut pixmap.as_mut());
 
                 let path = format!("emblems/{}{}-{nominal}.png", emblem.name, bg_suffix);
-                if write_if_changed(&path, &pixmap.encode_png()?)? {
+                if write_png_if_changed(&path, &pixmap)? {
                     println!("  ✓ Generated {} ({}x{})", path, width, height);
                 }
             }
@@ -101,4 +121,52 @@ fn build_graphics() -> Result<(), Box<dyn Error>> {
     }
 
     Ok(())
+}
+
+#[cfg(all(test, feature = "build-graphics"))]
+mod tests {
+    use super::*;
+    use resvg::tiny_skia::{Pixmap, Transform};
+
+    /// An emblem drawn small, so that its edges are antialiased into the
+    /// partially transparent pixels a PNG stores differently than a pixmap.
+    fn render(emblem: &cilki::emblem::Emblem) -> Pixmap {
+        let svg = emblem.to_svg_string(None);
+        let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default()).unwrap();
+        let mut pixmap = Pixmap::new(96, 24).unwrap();
+        resvg::render(
+            &tree,
+            Transform::from_scale(0.37, 0.37),
+            &mut pixmap.as_mut(),
+        );
+        pixmap
+    }
+
+    #[test]
+    fn png_is_rewritten_only_when_its_pixels_change() {
+        let path = std::env::temp_dir().join(format!("cilki-test-{}.png", std::process::id()));
+        let path = path.to_str().unwrap();
+        let [first, second] = [0, 1].map(|index| render(cilki::emblem::ALL[index]));
+        assert!(first != second);
+        assert!(first
+            .pixels()
+            .iter()
+            .any(|pixel| (1..255).contains(&pixel.alpha())));
+
+        assert!(write_png_if_changed(path, &first).unwrap());
+
+        // The same picture in different bytes, as another deflate backend
+        // would have left it: a decoder reads nothing past the end chunk.
+        let mut reencoded = std::fs::read(path).unwrap();
+        reencoded.extend_from_slice(b"not the bytes this build would write");
+        std::fs::write(path, &reencoded).unwrap();
+
+        assert!(!write_png_if_changed(path, &first).unwrap());
+        assert_eq!(std::fs::read(path).unwrap(), reencoded);
+
+        assert!(write_png_if_changed(path, &second).unwrap());
+        assert!(Pixmap::load_png(path).unwrap() == second);
+
+        std::fs::remove_file(path).unwrap();
+    }
 }
