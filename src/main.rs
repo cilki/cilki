@@ -169,4 +169,23 @@ mod tests {
 
         std::fs::remove_file(path).unwrap();
     }
+
+    #[test]
+    fn icons_clear_the_word() {
+        for emblem in cilki::emblem::ALL {
+            let svg = emblem.to_svg_string(None);
+            let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default()).unwrap();
+            // With no background, the icon's group and then the word's
+            let [icon, word] = tree.root().children() else {
+                panic!("{}: expected an icon and a word", emblem.name);
+            };
+            let icon_right = icon.abs_stroke_bounding_box().right();
+            let word_left = word.abs_bounding_box().left();
+            assert!(
+                word_left - icon_right >= 3.0,
+                "{}: the icon reaches x={icon_right:.1}, the word starts at x={word_left:.1}",
+                emblem.name
+            );
+        }
+    }
 }

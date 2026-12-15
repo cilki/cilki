@@ -7,6 +7,9 @@ pub struct Emblem {
     pub rect_gap_px: usize,
     pub color: &'static str,
     pub icon: &'static str,
+    /// The room left for the icon before the word starts, in the icon's user
+    /// units. It has to clear what the icon draws, not just its nominal size:
+    /// the word is laid out after it whatever the icon holds.
     pub icon_width: Option<usize>,
     pub year: usize,
 }
@@ -27,7 +30,8 @@ pub const SANDPOLIS: Emblem = Emblem {
     rect_gap_px: 1,
     color: "#c89437",
     icon: include_str!("../icons/sandpolis.svg"),
-    icon_width: Some(50),
+    // The key's bit reaches 66px across; 50 would put the word on top of it
+    icon_width: Some(66),
     year: 2018,
 };
 
@@ -107,7 +111,8 @@ pub const OUTPOST: Emblem = Emblem {
     rect_gap_px: 1,
     color: "#c85037",
     icon: include_str!("../icons/outpost.svg"),
-    icon_width: Some(50),
+    // The tower's base reaches 60px across; 50 would put the word on top of it
+    icon_width: Some(60),
     year: 2024,
 };
 
