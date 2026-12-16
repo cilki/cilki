@@ -96,15 +96,55 @@ pub fn banner(emblem: &Emblem, max_cols: u16, max_rows: u16) -> Option<String> {
 
 /// The emblem for clap's `before_help`.
 ///
-/// The same thing [`banner`] returns, less its final newline, because clap
-/// puts a blank line after `before_help` itself and two would leave the
-/// emblem floating.
+/// What [`banner`] returns, respelled so that clap prints it as it stands,
+/// which is not what clap does with `before_help` in general:
+///
+/// - clap puts a blank line after `before_help`, so the banner's final
+///   newline is dropped; two would leave the emblem floating.
+/// - clap drops the first line of the help when it is blank, and an image's
+///   is: it opens by reserving its rows with newlines and climbing back up
+///   them. One newline short, it climbs a row too far and draws over the
+///   command line that asked for help.
+/// - clap turns every `{n}` into a newline, and to a sixel image those three
+///   characters are pixels.
+/// - With its `wrap_help` feature, clap wraps the text to the terminal's
+///   width, measuring lines that each carry their own color as one long line,
+///   which breaks the block letters mid-row. It also trims the whitespace off
+///   the end, which is what takes the cursor below an iTerm2 or sixel image,
+///   leaving the help text to be written across the image.
+///
+/// One case is not covered: under `wrap_help`, kitty's image is still wrapped
+/// when it comes within four columns of the terminal's full width.
 pub fn before_help(emblem: &Emblem, max_cols: u16, max_rows: u16) -> Option<String> {
-    let banner = banner(emblem, max_cols, max_rows)?;
-    Some(match banner.strip_suffix('\n') {
-        Some(trimmed) => trimmed.to_string(),
-        None => banner,
-    })
+    Some(for_clap(emblem, &banner(emblem, max_cols, max_rows)?))
+}
+
+/// A sequence that changes nothing where [`for_clap`] puts it, since the
+/// default foreground it selects is already selected there, but that clap
+/// takes for content.
+const NO_OP: &str = "\x1b[39m";
+
+/// [`before_help`] over any banner.
+fn for_clap(emblem: &Emblem, banner: &str) -> String {
+    let banner = banner.strip_suffix('\n').unwrap_or(banner);
+
+    // Only a sixel image can hold `{n}`, and there `!1n` is `n` repeated
+    // once: the same pixels, spelled differently.
+    let mut out = banner.replace("{n}", "{!1n}");
+
+    // clap's wrapper starts measuring a line afresh only at a newline that
+    // the next line's text follows directly, so the block letters take their
+    // color once for all their lines rather than once for each.
+    let (r, g, b) = emblem.rgb();
+    out = out.replace(&format!("\x1b[39m\n\x1b[38;2;{r};{g};{b}m"), "\n");
+
+    if out.starts_with('\n') {
+        out.insert_str(0, NO_OP);
+    }
+    if out.ends_with(char::is_whitespace) {
+        out.push_str(NO_OP);
+    }
+    out
 }
 
 /// The terminal's size in cells, from an ioctl rather than a query, so that
@@ -169,5 +209,58 @@ mod tests {
     #[test]
     fn text_banner_none_when_nothing_fits() {
         assert_eq!(text_banner(&TEST, 6), None);
+    }
+
+    /// What clap prints above its help text when handed `before_help`, on a
+    /// terminal `cols` wide.
+    pub(super) fn through_clap(before_help: &str, cols: u16) -> String {
+        let help = clap::Command::new("demo")
+            .about("About")
+            .term_width(cols as usize)
+            .before_help(before_help.to_string())
+            .render_help()
+            .ansi()
+            .to_string();
+        // clap sets `before_help` off from what follows with a blank line
+        let (before, _) = help.split_once("\n\nAbout\n").expect("the about line");
+        before.to_string()
+    }
+
+    /// `text` less the sequences that color it: what it puts on the screen.
+    fn uncolored(text: &str) -> String {
+        let mut out = String::new();
+        let mut rest = text;
+        while let Some(start) = rest.find("\x1b[") {
+            out.push_str(&rest[..start]);
+            rest = &rest[start..];
+            rest = &rest[rest.find('m').map_or(rest.len(), |end| end + 1)..];
+        }
+        out + rest
+    }
+
+    #[test]
+    fn before_help_reaches_the_screen_as_the_text_banner() {
+        for emblem in crate::emblem::ALL {
+            let (r, g, b) = emblem.rgb();
+            let widest = emblem
+                .word_lines("■ ")
+                .iter()
+                .map(|line| line.chars().count() as u16)
+                .max()
+                .unwrap();
+            // Room to spare, none to spare, and only enough for a column a cell
+            for cols in [80, widest, widest - 1] {
+                let banner = text_banner(emblem, cols).unwrap();
+                let printed = through_clap(&for_clap(emblem, &banner), cols);
+                assert_eq!(
+                    uncolored(&printed),
+                    uncolored(&banner).strip_suffix('\n').unwrap(),
+                    "{} in {cols} columns",
+                    emblem.name
+                );
+                assert!(printed.starts_with(&format!("\x1b[38;2;{r};{g};{b}m")));
+                assert!(printed.ends_with("\x1b[39m"));
+            }
+        }
     }
 }

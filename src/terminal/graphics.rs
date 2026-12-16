@@ -326,20 +326,68 @@ mod tests {
         }
     }
 
-    #[test]
-    fn emit_saves_cursor_around_sixel_payload() {
-        let area = Rect::new(0, 0, 3, 2);
+    /// A buffer as iTerm2 and sixel leave it: the whole image as one escape
+    /// in the first cell, and every other cell skipped.
+    fn escape_buffer(escape: &str, area: Rect) -> Buffer {
         let mut buffer = Buffer::empty(area);
-        for y in 0..2 {
-            for x in 0..3 {
-                buffer[(x, y)].set_diff_option(CellDiffOption::Skip);
-            }
+        for position in area.positions() {
+            buffer[position].set_diff_option(CellDiffOption::Skip);
         }
         buffer[(0, 0)]
-            .set_symbol("\x1bPqSIXEL\x1b\\")
+            .set_symbol(escape)
             .set_diff_option(CellDiffOption::None);
+        buffer
+    }
+
+    /// A buffer as kitty leaves it: a placeholder in every cell with the image
+    /// id as its foreground, the first behind the sequence that transmits the
+    /// image.
+    fn placeholder_buffer(area: Rect) -> Buffer {
+        let mut buffer = Buffer::empty(area);
+        for position in area.positions() {
+            buffer[position]
+                .set_symbol("\u{10EEEE}")
+                .set_fg(Color::Rgb(1, 2, 3));
+        }
+        buffer[(0, 0)].set_symbol("\x1b_Gi=66051,a=T,U=1,f=32,s=1,v=1;AAAAAA==\x1b\\\u{10EEEE}");
+        buffer
+    }
+
+    #[test]
+    fn emit_saves_cursor_around_sixel_payload() {
+        let buffer = escape_buffer("\x1bPqSIXEL\x1b\\", Rect::new(0, 0, 3, 2));
 
         let out = emit(&buffer, Size::new(3, 2), true).unwrap();
         assert_eq!(out, "\n\n\x1b[2A\r\x1b7\x1bPqSIXEL\x1b\\\x1b8\r\n\r\r\n");
+    }
+
+    #[test]
+    fn before_help_reaches_the_screen_as_the_image() {
+        use super::super::tests::through_clap;
+        use super::super::{for_clap, NO_OP};
+
+        let size = Size::new(6, 3);
+        let area = Rect::new(0, 0, size.width, size.height);
+        for banner in [
+            // Sixel, with the three pixel columns that clap reads as a newline
+            emit(&escape_buffer("\x1bPq#0~~{n}~\x1b\\", area), size, true),
+            // iTerm2
+            emit(
+                &escape_buffer("\x1b]1337;File=inline=1:AAAA\x07", area),
+                size,
+                false,
+            ),
+            emit(&placeholder_buffer(area), size, false),
+        ] {
+            let banner = banner.unwrap();
+            let before_help = for_clap(crate::emblem::ALL[0], &banner);
+
+            // Nothing about it changes on the way through clap
+            assert_eq!(through_clap(&before_help, 80), before_help);
+
+            // And it is the banner, but for the newline clap adds back
+            let banner = banner.strip_suffix('\n').unwrap().replace("{n}", "{!1n}");
+            assert_eq!(before_help, format!("{NO_OP}{banner}{NO_OP}"));
+        }
     }
 }
