@@ -35,7 +35,7 @@ enum Commands {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
-    match &args.command {
+    match args.command {
         #[cfg(feature = "verify")]
         Commands::Sign {
             artifact: _,
@@ -45,7 +45,6 @@ fn main() -> Result<(), Box<dyn Error>> {
         Commands::Verify { artifact } => cilki::signing::verify(artifact)?,
         #[cfg(feature = "build-graphics")]
         Commands::BuildGraphics => build_graphics()?,
-        _ => panic!("No commands available"),
     };
     Ok(())
 }
