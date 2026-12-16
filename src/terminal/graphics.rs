@@ -59,16 +59,10 @@ pub fn rasterize(
     );
 
     // tiny-skia pixels are premultiplied RGBA
-    let pixels = pixmap
-        .pixels()
-        .iter()
-        .flat_map(|pixel| {
-            let pixel = pixel.demultiply();
-            [pixel.red(), pixel.green(), pixel.blue(), pixel.alpha()]
-        })
-        .collect();
     Some(image::DynamicImage::ImageRgba8(image::RgbaImage::from_raw(
-        width, height, pixels,
+        width,
+        height,
+        pixmap.take_demultiplied(),
     )?))
 }
 
