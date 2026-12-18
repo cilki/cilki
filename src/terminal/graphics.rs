@@ -28,6 +28,7 @@ use ratatui::layout::{Rect, Size};
 use ratatui::style::Color;
 use ratatui::widgets::Widget;
 use ratatui_image::picker::{Picker, ProtocolType};
+use ratatui_image::protocol::Protocol;
 use ratatui_image::{FilterType, FontSize, Image, Resize};
 use std::fmt::Write;
 
@@ -43,9 +44,21 @@ pub fn rasterize(
     scale: f32,
     background: Option<(u8, u8, u8)>,
 ) -> Option<image::DynamicImage> {
-    let svg = emblem.to_svg_string(None);
-    let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default()).ok()?;
+    render(&svg_tree(emblem)?, scale, background)
+}
 
+/// The emblem's SVG, parsed.
+fn svg_tree(emblem: &Emblem) -> Option<resvg::usvg::Tree> {
+    let svg = emblem.to_svg_string(None);
+    resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default()).ok()
+}
+
+/// [`rasterize`] over an already parsed SVG.
+fn render(
+    tree: &resvg::usvg::Tree,
+    scale: f32,
+    background: Option<(u8, u8, u8)>,
+) -> Option<image::DynamicImage> {
     let width = (tree.size().width() * scale).ceil() as u32;
     let height = (tree.size().height() * scale).ceil() as u32;
     let mut pixmap = resvg::tiny_skia::Pixmap::new(width, height)?;
@@ -53,7 +66,7 @@ pub fn rasterize(
         pixmap.fill(resvg::tiny_skia::Color::from_rgba8(r, g, b, 255));
     }
     resvg::render(
-        &tree,
+        tree,
         resvg::tiny_skia::Transform::from_scale(scale, scale),
         &mut pixmap.as_mut(),
     );
@@ -77,19 +90,7 @@ pub fn image_banner(emblem: &Emblem, max_cols: u16, max_rows: u16) -> Option<Str
         return None;
     }
     let picker = picker()?;
-
-    // Rasterized well above the size it will be drawn at, so that fitting it
-    // to the cell grid is a downscale
-    let image = rasterize(emblem, 3.0, None)?;
-    let protocol = picker
-        .new_protocol(
-            image,
-            Size::new(max_cols, max_rows),
-            // The default filter is nearest, which drops and doubles rows of
-            // the block letters unevenly on the way down
-            Resize::Fit(Some(FilterType::Lanczos3)),
-        )
-        .ok()?;
+    let protocol = fitted(emblem, &picker, max_cols, max_rows)?;
 
     // The `Image` widget renders nothing at all, and says nothing about it,
     // when the protocol is larger than the area it is given, so the area comes
@@ -104,6 +105,34 @@ pub fn image_banner(emblem: &Emblem, max_cols: u16, max_rows: u16) -> Option<Str
     Image::new(&protocol).render(area, &mut buffer);
 
     emit(&buffer, size, picker.protocol_type() == ProtocolType::Sixel)
+}
+
+/// The emblem as `picker`'s protocol, as large as fits in `max_cols` by
+/// `max_rows` cells.
+fn fitted(emblem: &Emblem, picker: &Picker, max_cols: u16, max_rows: u16) -> Option<Protocol> {
+    let tree = svg_tree(emblem)?;
+
+    // `Resize::Fit` only ever shrinks, so the raster has to be at least as
+    // large as the box it is fitted into: at a fixed scale, the larger the
+    // cells, the fewer of them the emblem covers. Never less than three times
+    // the SVG's size, though, so that on ordinary cells fitting it is a
+    // downscale.
+    let font = picker.font_size();
+    let box_width = f32::from(max_cols) * f32::from(font.width);
+    let box_height = f32::from(max_rows) * f32::from(font.height);
+    let scale = (box_width / tree.size().width())
+        .min(box_height / tree.size().height())
+        .max(3.0);
+
+    picker
+        .new_protocol(
+            render(&tree, scale, None)?,
+            Size::new(max_cols, max_rows),
+            // The default filter is nearest, which drops and doubles rows of
+            // the block letters unevenly on the way down
+            Resize::Fit(Some(FilterType::Lanczos3)),
+        )
+        .ok()
 }
 
 /// The protocol this terminal has said it speaks, if any.
@@ -317,6 +346,29 @@ mod tests {
             &[("TERM", "xterm-256color"), ("KONSOLE_VERSION", "240202")],
         ] {
             assert_eq!(sixel_with(vars), None, "{vars:?}");
+        }
+    }
+
+    #[test]
+    fn image_fills_its_box_whatever_the_cell_size() {
+        // Ordinary cells, and the larger ones of a HiDPI display or big font
+        for (width, height) in [(10, 20), (24, 48)] {
+            #[allow(deprecated)]
+            let mut picker = Picker::from_fontsize(FontSize::new(width, height));
+            picker.set_protocol_type(ProtocolType::Kitty);
+            for emblem in crate::emblem::ALL {
+                let size = fitted(emblem, &picker, 56, 7).unwrap().size();
+                assert!(
+                    size.width <= 56 && size.height <= 7,
+                    "{} at {width}x{height}: {size:?}",
+                    emblem.name
+                );
+                assert!(
+                    size.width == 56 || size.height == 7,
+                    "{} at {width}x{height}: {size:?}",
+                    emblem.name
+                );
+            }
         }
     }
 
