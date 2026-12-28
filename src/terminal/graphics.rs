@@ -16,6 +16,11 @@
 //! and started a particular way, and Konsole, whose implementation is buggy,
 //! are left to the text fallback.
 //!
+//! A program started from one terminal's shell inherits that terminal's
+//! variables, another terminal included, so `KITTY_WINDOW_ID` alone does not
+//! mean kitty is what is drawing. `TERM` is set anew by every terminal and is
+//! believed first; see [`protocol_from`].
+//!
 //! The trade is that a terminal which supports a protocol without saying so in
 //! the environment gets `■` blocks instead, and that `TERM=xterm-kitty`
 //! exported across an `ssh` into a host whose terminal is not kitty will draw
@@ -146,32 +151,16 @@ fn picker() -> Option<Picker> {
         return None;
     }
 
-    let kitty = kitty_from_env();
     let font_size = measured_font_size().unwrap_or(FontSize::new(10, 20));
     // The only public constructor that takes a real cell size; the alternative
     // hardcodes one.
     #[allow(deprecated)]
     let mut picker = Picker::from_fontsize(font_size);
     // `from_fontsize` detects the iTerm2 family from the environment itself,
-    // but declines to guess kitty, whose marker variables go stale inside a
-    // multiplexer — the case just ruled out, which is what makes the guess
-    // safe to make here.
-    if let Some(kitty) = kitty {
-        picker.set_protocol_type(kitty);
-    }
-    // Sixel last, as the protocol with the least fidelity: only where neither
-    // of the others was found, which `from_fontsize` reports as halfblocks.
-    if picker.protocol_type() == ProtocolType::Halfblocks {
-        if let Some(sixel) = sixel_from_env() {
-            picker.set_protocol_type(sixel);
-        }
-    }
-
-    matches!(
-        picker.protocol_type(),
-        ProtocolType::Kitty | ProtocolType::Iterm2 | ProtocolType::Sixel
-    )
-    .then_some(picker)
+    // and reports anything else as halfblocks.
+    let iterm2 = picker.protocol_type() == ProtocolType::Iterm2;
+    picker.set_protocol_type(protocol_from(|name| std::env::var(name).ok(), iterm2)?);
+    Some(picker)
 }
 
 /// Whether a terminal multiplexer is in the way.
@@ -192,39 +181,55 @@ fn in_multiplexer() -> bool {
         .any(|name| std::env::var_os(name).is_some_and(|value| !value.is_empty()))
 }
 
-/// Whether this is a terminal that draws kitty's protocol.
-fn kitty_from_env() -> Option<ProtocolType> {
-    let nonempty = |name: &str| std::env::var_os(name).is_some_and(|value| !value.is_empty());
-
-    let term = std::env::var("TERM").unwrap_or_default();
-    (term == "xterm-kitty"
-        || term == "xterm-ghostty"
-        || term == "ghostty"
-        || nonempty("KITTY_WINDOW_ID")
-        || nonempty("GHOSTTY_RESOURCES_DIR")
-        || std::env::var("TERM_PROGRAM").is_ok_and(|program| program == "ghostty"))
-    .then_some(ProtocolType::Kitty)
-}
-
-/// Whether this is a terminal that always draws sixel.
-fn sixel_from_env() -> Option<ProtocolType> {
-    sixel_from(|name| std::env::var(name).ok())
-}
-
-/// [`sixel_from_env`] over any source of environment variables.
-fn sixel_from(var: impl Fn(&str) -> Option<String>) -> Option<ProtocolType> {
+/// The protocol of the terminal that the environment variables in `var`
+/// describe, where `iterm2` is whether they include a marker of the iTerm2
+/// family.
+///
+/// The variables may describe several terminals, when one was started from
+/// another's shell, so they are taken in the order of how likely they are to
+/// be the innermost terminal's own.
+fn protocol_from(var: impl Fn(&str) -> Option<String>, iterm2: bool) -> Option<ProtocolType> {
+    let var = |name: &str| var(name).filter(|value| !value.is_empty());
     let term = var("TERM").unwrap_or_default();
-    let family = |name: &str| term == name || term.starts_with(&format!("{name}-"));
+    let family = |name: &&str| {
+        term.strip_prefix(name)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
+    };
 
+    // Every terminal sets TERM, so one that names a terminal settles it
+    if ["xterm-kitty", "xterm-ghostty", "ghostty"].contains(&term.as_str()) {
+        return Some(ProtocolType::Kitty);
+    }
     // foot's terminfo entries are foot, foot-direct, and foot-extra; mlterm's
-    // are mlterm and mlterm-256color, and it exports its version as MLTERM
-    // whatever TERM is. contour exports TERMINAL_NAME for the same reason.
-    (family("foot")
-        || family("mlterm")
-        || var("MLTERM").is_some_and(|value| !value.is_empty())
-        || term == "contour"
-        || var("TERMINAL_NAME").is_some_and(|name| name == "contour"))
-    .then_some(ProtocolType::Sixel)
+    // are mlterm and mlterm-256color
+    if ["foot", "mlterm", "contour"].iter().any(family) {
+        return Some(ProtocolType::Sixel);
+    }
+    // Any other name (alacritty, linux, ...) is a terminal not known to draw
+    // any of the protocols, whatever it inherited. Left are the xterm entries,
+    // which most terminals claim, the names that the iTerm2 family goes by,
+    // and Windows, which has no TERM.
+    if !term.is_empty() && !["xterm", "wezterm", "rio", "mintty"].iter().any(family) {
+        return None;
+    }
+
+    // Many terminals set TERM_PROGRAM, but kitty, mlterm, and contour do not
+    let program = var("TERM_PROGRAM");
+    if program.as_deref() == Some("ghostty") {
+        return Some(ProtocolType::Kitty);
+    }
+    if iterm2 {
+        return Some(ProtocolType::Iterm2);
+    }
+    // mlterm and contour export these whatever TERM is
+    if var("MLTERM").is_some() || var("TERMINAL_NAME").as_deref() == Some("contour") {
+        return Some(ProtocolType::Sixel);
+    }
+    // kitty with its TERM overridden, unless another program has since said
+    // that it is the terminal
+    (program.is_none()
+        && (var("KITTY_WINDOW_ID").is_some() || var("GHOSTTY_RESOURCES_DIR").is_some()))
+    .then_some(ProtocolType::Kitty)
 }
 
 /// The terminal's cell size in pixels, from the window-size ioctl.
@@ -313,39 +318,83 @@ fn emit(buffer: &Buffer, size: Size, save_cursor: bool) -> Option<String> {
 mod tests {
     use super::*;
 
-    fn sixel_with(vars: &[(&str, &str)]) -> Option<ProtocolType> {
-        sixel_from(|name| {
-            vars.iter()
-                .find(|(key, _)| *key == name)
-                .map(|(_, value)| value.to_string())
-        })
-    }
-
     #[test]
-    fn sixel_terminals_are_recognized() {
-        for vars in [
-            &[("TERM", "foot")][..],
-            &[("TERM", "foot-extra")],
-            &[("TERM", "mlterm")],
-            &[("TERM", "mlterm-256color")],
-            &[("TERM", "xterm-256color"), ("MLTERM", "3.9.3")],
-            &[("TERM", "contour")],
-            &[("TERM", "xterm-256color"), ("TERMINAL_NAME", "contour")],
-        ] {
-            assert_eq!(sixel_with(vars), Some(ProtocolType::Sixel), "{vars:?}");
-        }
-    }
+    fn protocol_is_the_innermost_terminals() {
+        const KITTY: (&str, &str) = ("KITTY_WINDOW_ID", "1");
+        const GHOSTTY: (&str, &str) = ("GHOSTTY_RESOURCES_DIR", "/usr/share/ghostty");
+        const XTERM: (&str, &str) = ("TERM", "xterm-256color");
+        let kitty = Some(ProtocolType::Kitty);
+        let iterm2 = Some(ProtocolType::Iterm2);
+        let sixel = Some(ProtocolType::Sixel);
 
-    #[test]
-    fn other_terminals_are_not_assumed_sixel() {
-        for vars in [
-            &[][..],
-            &[("TERM", "xterm-256color")],
-            &[("TERM", "footloose")],
-            &[("TERM", "xterm-256color"), ("MLTERM", "")],
-            &[("TERM", "xterm-256color"), ("KONSOLE_VERSION", "240202")],
+        // Whether ratatui-image finds an iTerm2 marker, the variables, and
+        // what to draw
+        for (marker, vars, expected) in [
+            // Each on its own
+            (false, &[("TERM", "xterm-kitty"), KITTY][..], kitty),
+            (false, &[XTERM, KITTY], kitty),
+            (false, &[("TERM", "xterm-ghostty")], kitty),
+            (false, &[XTERM, ("TERM_PROGRAM", "ghostty"), GHOSTTY], kitty),
+            (true, &[XTERM, ("TERM_PROGRAM", "WezTerm")], iterm2),
+            (
+                true,
+                &[("TERM", "wezterm"), ("TERM_PROGRAM", "WezTerm")],
+                iterm2,
+            ),
+            (true, &[("TERM_PROGRAM", "WezTerm")], iterm2),
+            (false, &[("TERM", "foot")], sixel),
+            (false, &[("TERM", "foot-extra")], sixel),
+            (false, &[("TERM", "mlterm-256color")], sixel),
+            (false, &[XTERM, ("MLTERM", "3.9.3")], sixel),
+            (false, &[("TERM", "contour")], sixel),
+            (false, &[XTERM, ("TERMINAL_NAME", "contour")], sixel),
+            (false, &[], None),
+            (false, &[XTERM], None),
+            (false, &[("TERM", "footloose")], None),
+            (
+                false,
+                &[XTERM, ("MLTERM", ""), ("KITTY_WINDOW_ID", "")],
+                None,
+            ),
+            (false, &[XTERM, ("KONSOLE_VERSION", "240202")], None),
+            // Started from the shell of another
+            (false, &[("TERM", "foot"), KITTY], sixel),
+            (false, &[XTERM, ("MLTERM", "3.9.3"), KITTY], sixel),
+            (false, &[("TERM", "alacritty"), KITTY], None),
+            (
+                false,
+                &[("TERM", "alacritty"), ("TERM_PROGRAM", "ghostty")],
+                None,
+            ),
+            (
+                true,
+                &[("TERM", "alacritty"), ("TERM_PROGRAM", "WezTerm")],
+                None,
+            ),
+            (
+                true,
+                &[("TERM", "foot"), ("TERM_PROGRAM", "WezTerm")],
+                sixel,
+            ),
+            (
+                true,
+                &[("TERM", "xterm-kitty"), ("TERM_PROGRAM", "WezTerm")],
+                kitty,
+            ),
+            (true, &[XTERM, ("TERM_PROGRAM", "vscode"), KITTY], iterm2),
+            (true, &[XTERM, ("TERM_PROGRAM", "vscode"), GHOSTTY], iterm2),
+            (
+                false,
+                &[XTERM, ("TERM_PROGRAM", "Apple_Terminal"), KITTY],
+                None,
+            ),
         ] {
-            assert_eq!(sixel_with(vars), None, "{vars:?}");
+            let var = |name: &str| {
+                vars.iter()
+                    .find(|(key, _)| *key == name)
+                    .map(|(_, value)| value.to_string())
+            };
+            assert_eq!(protocol_from(var, marker), expected, "{vars:?}");
         }
     }
 
