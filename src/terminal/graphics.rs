@@ -475,7 +475,7 @@ mod tests {
             emit(&placeholder_buffer(area), size, false),
         ] {
             let banner = banner.unwrap();
-            let before_help = for_clap(crate::emblem::ALL[0], &banner);
+            let before_help = for_clap(&banner);
 
             // Nothing about it changes on the way through clap
             assert_eq!(through_clap(&before_help, 80), before_help);
