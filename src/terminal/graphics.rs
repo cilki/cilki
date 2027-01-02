@@ -1,4 +1,4 @@
-//! The emblem as a real image, on terminals that implement a graphics
+//! The emblem, or any other image, on terminals that implement a graphics
 //! protocol.
 //!
 //! Which protocol a terminal speaks is read out of the environment rather than
@@ -34,7 +34,7 @@ use ratatui::style::Color;
 use ratatui::widgets::Widget;
 use ratatui_image::picker::{Picker, ProtocolType};
 use ratatui_image::protocol::Protocol;
-use ratatui_image::{FontSize, Image, Resize};
+use ratatui_image::{FilterType, FontSize, Image, Resize};
 use std::fmt::Write;
 
 /// Rasterize the emblem's SVG at `scale`.
@@ -100,7 +100,48 @@ pub fn image_banner(emblem: &Emblem, max_cols: u16, max_rows: u16) -> Option<Str
     }
     let picker = picker()?;
     let protocol = fitted(emblem, &picker, max_cols, max_rows)?;
+    draw(&picker, &protocol, max_cols, max_rows)
+}
 
+/// Whether the terminal has said it can draw images, which is when
+/// [`draw_image`] does.
+///
+/// This says nothing about whether stdout is a terminal; see
+/// [`supported`](super::supported) for that.
+pub fn draws_images() -> bool {
+    picker().is_some()
+}
+
+/// Any image as the bytes that draw it, shrunk to fit in `max_cols` by
+/// `max_rows` cells if it's larger, or `None` wherever anything at all is
+/// unknown, unsupported, or fails.
+///
+/// The result ends on a fresh line, like that of [`image_banner`]. The image
+/// should be opaque: resampling darkens the edges of transparent areas.
+pub fn draw_image(image: image::DynamicImage, max_cols: u16, max_rows: u16) -> Option<String> {
+    draw_image_with(&picker()?, image, max_cols, max_rows)
+}
+
+/// [`draw_image`] with any `picker`'s protocol.
+fn draw_image_with(
+    picker: &Picker,
+    image: image::DynamicImage,
+    max_cols: u16,
+    max_rows: u16,
+) -> Option<String> {
+    if max_cols == 0 || max_rows == 0 {
+        return None;
+    }
+    // The default filter is nearest, which leaves text unreadable
+    let resize = Resize::Fit(Some(FilterType::Lanczos3));
+    let protocol = picker
+        .new_protocol(image, Size::new(max_cols, max_rows), resize)
+        .ok()?;
+    draw(picker, &protocol, max_cols, max_rows)
+}
+
+/// The bytes that draw what `picker` made of an image.
+fn draw(picker: &Picker, protocol: &Protocol, max_cols: u16, max_rows: u16) -> Option<String> {
     // The `Image` widget renders nothing at all, and says nothing about it,
     // when the protocol is larger than the area it is given, so the area comes
     // from the protocol rather than from what was asked for.
@@ -111,7 +152,7 @@ pub fn image_banner(emblem: &Emblem, max_cols: u16, max_rows: u16) -> Option<Str
 
     let area = Rect::new(0, 0, size.width, size.height);
     let mut buffer = Buffer::empty(area);
-    Image::new(&protocol).render(area, &mut buffer);
+    Image::new(protocol).render(area, &mut buffer);
 
     emit(&buffer, size, picker.protocol_type() == ProtocolType::Sixel)
 }
@@ -461,6 +502,33 @@ mod tests {
                 emblem.name
             );
         }
+    }
+
+    #[test]
+    fn images_fit_the_cells_they_are_given() {
+        #[allow(deprecated)]
+        let mut picker = Picker::from_fontsize(FontSize::new(10, 20));
+        picker.set_protocol_type(ProtocolType::Kitty);
+        let image = |width, height| image::DynamicImage::new_rgb8(width, height);
+
+        // One that fits exactly, larger ones, and one that isn't enlarged
+        for (width, height, rows) in [
+            (720, 400, 20),
+            (1024, 768, 20),
+            (2560, 800, 12),
+            (100, 60, 3),
+        ] {
+            let out = draw_image_with(&picker, image(width, height), 72, 20).unwrap();
+            let reserved = "\n".repeat(rows);
+            assert!(
+                out.starts_with(&format!("{reserved}\x1b[{rows}A\r")),
+                "{width}x{height}"
+            );
+            assert_eq!(out.matches("\r\n").count(), rows, "{width}x{height}");
+        }
+
+        assert_eq!(draw_image_with(&picker, image(720, 400), 0, 20), None);
+        assert_eq!(draw_image_with(&picker, image(720, 400), 72, 0), None);
     }
 
     /// A buffer as iTerm2 and sixel leave it: the whole image as one escape

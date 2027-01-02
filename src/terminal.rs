@@ -11,6 +11,9 @@
 //!   `terminal-graphics` feature.
 //!
 //! [`banner`] picks between them and is what a program should call.
+//!
+//! `terminal-graphics` also draws images that aren't emblems, with
+//! `draw_image`.
 
 use crate::emblem::Emblem;
 use std::io::IsTerminal;
@@ -19,7 +22,7 @@ use std::io::IsTerminal;
 mod graphics;
 
 #[cfg(feature = "terminal-graphics")]
-pub use graphics::{image_banner, rasterize};
+pub use graphics::{draw_image, draws_images, image_banner, rasterize};
 
 /// Whether anything should be drawn on stdout at all.
 ///
