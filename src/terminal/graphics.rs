@@ -34,7 +34,7 @@ use ratatui::style::Color;
 use ratatui::widgets::Widget;
 use ratatui_image::picker::{Picker, ProtocolType};
 use ratatui_image::protocol::Protocol;
-use ratatui_image::{FilterType, FontSize, Image, Resize};
+use ratatui_image::{FontSize, Image, Resize};
 use std::fmt::Write;
 
 /// Rasterize the emblem's SVG at `scale`.
@@ -49,7 +49,10 @@ pub fn rasterize(
     scale: f32,
     background: Option<(u8, u8, u8)>,
 ) -> Option<image::DynamicImage> {
-    render(&svg_tree(emblem)?, scale, background)
+    let tree = svg_tree(emblem)?;
+    let width = (tree.size().width() * scale).ceil() as u32;
+    let height = (tree.size().height() * scale).ceil() as u32;
+    render(&tree, scale, width, height, background)
 }
 
 /// The emblem's SVG, parsed.
@@ -58,14 +61,15 @@ fn svg_tree(emblem: &Emblem) -> Option<resvg::usvg::Tree> {
     resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default()).ok()
 }
 
-/// [`rasterize`] over an already parsed SVG.
+/// [`rasterize`] over an already parsed SVG, in the top left of a `width` by
+/// `height` image.
 fn render(
     tree: &resvg::usvg::Tree,
     scale: f32,
+    width: u32,
+    height: u32,
     background: Option<(u8, u8, u8)>,
 ) -> Option<image::DynamicImage> {
-    let width = (tree.size().width() * scale).ceil() as u32;
-    let height = (tree.size().height() * scale).ceil() as u32;
     let mut pixmap = resvg::tiny_skia::Pixmap::new(width, height)?;
     if let Some((r, g, b)) = background {
         pixmap.fill(resvg::tiny_skia::Color::from_rgba8(r, g, b, 255));
@@ -117,26 +121,26 @@ pub fn image_banner(emblem: &Emblem, max_cols: u16, max_rows: u16) -> Option<Str
 fn fitted(emblem: &Emblem, picker: &Picker, max_cols: u16, max_rows: u16) -> Option<Protocol> {
     let tree = svg_tree(emblem)?;
 
-    // `Resize::Fit` only ever shrinks, so the raster has to be at least as
-    // large as the box it is fitted into: at a fixed scale, the larger the
-    // cells, the fewer of them the emblem covers. Never less than three times
-    // the SVG's size, though, so that on ordinary cells fitting it is a
-    // downscale.
     let font = picker.font_size();
-    let box_width = f32::from(max_cols) * f32::from(font.width);
-    let box_height = f32::from(max_rows) * f32::from(font.height);
-    let scale = (box_width / tree.size().width())
-        .min(box_height / tree.size().height())
-        .max(3.0);
+    let (cell_width, cell_height) = (f32::from(font.width), f32::from(font.height));
+    let scale = (f32::from(max_cols) * cell_width / tree.size().width())
+        .min(f32::from(max_rows) * cell_height / tree.size().height());
+
+    // Drawn at its final size and padded to whole cells, so that nothing has
+    // to resample it: ratatui-image's filters blend the color of transparent
+    // pixels, which is black, into the emblem's edges.
+    let cols = ((tree.size().width() * scale / cell_width).ceil() as u16).min(max_cols);
+    let rows = ((tree.size().height() * scale / cell_height).ceil() as u16).min(max_rows);
+    let raster = render(
+        &tree,
+        scale,
+        u32::from(cols) * u32::from(font.width),
+        u32::from(rows) * u32::from(font.height),
+        None,
+    )?;
 
     picker
-        .new_protocol(
-            render(&tree, scale, None)?,
-            Size::new(max_cols, max_rows),
-            // The default filter is nearest, which drops and doubles rows of
-            // the block letters unevenly on the way down
-            Resize::Fit(Some(FilterType::Lanczos3)),
-        )
+        .new_protocol(raster, Size::new(cols, rows), Resize::Fit(None))
         .ok()
 }
 
@@ -418,6 +422,44 @@ mod tests {
                     emblem.name
                 );
             }
+        }
+    }
+
+    #[test]
+    fn edges_are_no_darker_than_the_emblem() {
+        #[allow(deprecated)]
+        let mut picker = Picker::from_fontsize(FontSize::new(8, 17));
+        picker.set_protocol_type(ProtocolType::Sixel);
+        for emblem in crate::emblem::ALL {
+            let Some(Protocol::Sixel(sixel)) = fitted(emblem, &picker, 56, 7) else {
+                panic!("{}: not a sixel image", emblem.name);
+            };
+            // Sixel declares each color it uses as `#n;2;r;g;b`, in percent,
+            // with black for the transparent pixels
+            let brightest: Vec<u32> = sixel
+                .data
+                .split('#')
+                .filter_map(|part| part.split_once(";2;"))
+                .map(|(_, rgb)| {
+                    rgb.split(|c: char| !c.is_ascii_digit())
+                        .take(3)
+                        .map(|channel| channel.parse().unwrap())
+                        .max()
+                        .unwrap()
+                })
+                .filter(|&channel| channel > 0)
+                .collect();
+            assert!(!brightest.is_empty(), "{}: no colors", emblem.name);
+
+            // Some slack, because the nearly transparent pixels have few bits
+            // left to say their color in
+            let (r, g, b) = emblem.rgb();
+            let expected = u32::from(r.max(g).max(b)) * 100 / 255;
+            assert!(
+                brightest.iter().all(|&channel| channel * 4 >= expected * 3),
+                "{}: {brightest:?} against {expected}",
+                emblem.name
+            );
         }
     }
 
